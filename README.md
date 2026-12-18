@@ -73,7 +73,7 @@ those notices.
 
 ## Author
 
-Cosmin Ruse ([1XCosmin](https://github.com/1XCosmin)).
+Cosmin Ruse ([GitHub: 1XCosmin](https://github.com/1XCosmin), [LinkedIn](https://www.linkedin.com/in/cosminruse/)).
 
 ## License
 
