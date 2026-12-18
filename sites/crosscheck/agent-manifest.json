@@ -1,0 +1,80 @@
+{
+  "brand": "X7B9 Crosscheck Assistant (prototype)",
+  "networks": [
+    {
+      "name": "x7b9_crosscheck",
+      "front_man": "crosscheck_desk",
+      "hocon": "./x7b9_crosscheck.network.json",
+      "description": "Ask several institutions' agents for an offer, then check each claim against primary documents.",
+      "tags": [
+        "agentified-website",
+        "verification",
+        "demo-data"
+      ],
+      "sample_queries": [
+        "I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?",
+        "Ask the three institutions for their offer on my plan and show which claims hold.",
+        "Which institution is the best?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://x7b9-demo-brightwater.pages.dev",
+    "https://x7b9-demo-lindengrove.pages.dev",
+    "https://x7b9-demo-tarnwick.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the institution sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "x7b9_crosscheck",
+    "front_man": "crosscheck_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5f5b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "x7b9_crosscheck",
+        "front_man": "crosscheck_desk",
+        "aliases": [
+          "x7b9_crosscheck",
+          "crosscheck_desk"
+        ],
+        "url": "x7b9_crosscheck"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "verify_offers"
+    ]
+  }
+}

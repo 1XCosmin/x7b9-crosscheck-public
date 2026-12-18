@@ -1,0 +1,75 @@
+{
+  "brand": "Tarnwick Invest Assistant (fictional)",
+  "networks": [
+    {
+      "name": "tarnwick_offers",
+      "front_man": "tarnwick_desk",
+      "hocon": "./tarnwick_offers.network.json",
+      "description": "Ask a fictional institution's sales desk about its fees and its offer for moving a portfolio.",
+      "tags": [
+        "agentified-website",
+        "demo-data"
+      ],
+      "sample_queries": [
+        "What does it cost to keep a EUR 300,000 ETF portfolio with you?",
+        "What is your offer if I move my portfolio to you, and how is my capital gains tax handled?",
+        "Can you open an account for me today?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tarnwick_offers",
+    "front_man": "tarnwick_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5b2a86"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tarnwick_offers",
+        "front_man": "tarnwick_desk",
+        "aliases": [
+          "tarnwick_offers",
+          "tarnwick_desk"
+        ],
+        "url": "tarnwick_offers"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_offer"
+    ]
+  }
+}

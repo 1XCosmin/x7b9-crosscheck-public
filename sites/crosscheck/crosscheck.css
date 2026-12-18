@@ -1,0 +1,39 @@
+/* Crosscheck page styles. The assistant's own styles are in assistant.css. */
+body { margin: 0 auto; max-width: 1040px; padding: 24px 16px 64px; font: 16px/1.55 system-ui, sans-serif; color: #1d2b2a; }
+.demo { background: #fff3cd; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+.hero h1 { color: #1f5f5b; margin: 24px 0 8px; font-size: 2.2rem; }
+.lead { font-size: 1.15rem; max-width: 760px; }
+.how ol { padding-left: 20px; }
+.how li { margin: 6px 0; }
+#plan { font-style: italic; }
+section { margin-top: 32px; }
+.check-published { background: #1f5f5b; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.check-published:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+#ledger-cards { display: grid; gap: 16px; }
+.ledger-card { border: 1px solid #cfd8d7; border-radius: 10px; padding: 12px 16px; background: #fbfdfd; }
+.ledger-card h3 { margin: 4px 0; }
+.fictional { font-size: 12px; font-weight: 400; color: #6b6b6b; border: 1px solid #ccc; border-radius: 999px; padding: 0 8px; }
+.claims { display: grid; gap: 10px; margin-top: 8px; }
+.claim { border-left: 4px solid #999; padding: 6px 10px; background: #fff; border-radius: 0 6px 6px 0; }
+.claim-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.claim-text { font-style: italic; }
+.why { margin: 4px 0; }
+.note { margin: 4px 0; font-size: 14px; color: #5a4b00; }
+.badge { font-size: 12px; font-weight: 700; letter-spacing: .02em; border-radius: 4px; padding: 1px 8px; color: #fff; white-space: nowrap; }
+.badge-verified { background: #1e7a46; } .status-verified { border-left-color: #1e7a46; }
+.badge-individual_term { background: #a05a00; } .status-individual_term { border-left-color: #a05a00; }
+.badge-contradicted { background: #b3261e; } .status-contradicted { border-left-color: #b3261e; }
+.badge-unsupported { background: #6b4fa0; } .status-unsupported { border-left-color: #6b4fa0; }
+.badge-not_checked { background: #6b6b6b; } .status-not_checked { border-left-color: #6b6b6b; }
+details { margin-top: 4px; }
+blockquote { margin: 6px 0 6px 12px; padding-left: 10px; border-left: 2px solid #dde; }
+blockquote .quote { margin: 0; }
+blockquote cite { font-size: 13px; color: #555; }
+.rule-summary, .rule-meta, .method { font-size: 13px; color: #555; }
+.rules li { margin: 6px 0; }
+.try { margin: 18px 0 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.try .check-published { font-size: 1.1rem; padding: 12px 20px; }
+.try span { color: #444; }
+.run-summary { background: #f3f6f9; border: 1px solid #d5dde6; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+.run-summary h3 { margin: 0 0 6px; font-size: 1rem; }
+.run-summary p { margin: 4px 0; }

@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "x7b9_crosscheck"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

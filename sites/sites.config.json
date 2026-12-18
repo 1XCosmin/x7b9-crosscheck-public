@@ -1,0 +1,16 @@
+{
+  "profiles": {
+    "local": {
+      "crosscheck": "http://127.0.0.1:8090",
+      "brightwater": "http://localhost:8091",
+      "lindengrove": "http://localhost:8092",
+      "tarnwick": "http://localhost:8093"
+    },
+    "public": {
+      "crosscheck": "https://x7b9-demo-crosscheck.pages.dev",
+      "brightwater": "https://x7b9-demo-brightwater.pages.dev",
+      "lindengrove": "https://x7b9-demo-lindengrove.pages.dev",
+      "tarnwick": "https://x7b9-demo-tarnwick.pages.dev"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "lindengrove_offers"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

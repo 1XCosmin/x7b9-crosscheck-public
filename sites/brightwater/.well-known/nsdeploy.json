@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "brightwater_offers",
+      "front_man": "brightwater_desk",
+      "aliases": [
+        "brightwater_offers",
+        "brightwater_desk"
+      ],
+      "url": "brightwater_offers"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

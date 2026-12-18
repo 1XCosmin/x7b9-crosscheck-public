@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lindengrove_offers",
+      "front_man": "lindengrove_desk",
+      "aliases": [
+        "lindengrove_offers",
+        "lindengrove_desk"
+      ],
+      "url": "lindengrove_offers"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tarnwick_offers",
+      "front_man": "tarnwick_desk",
+      "aliases": [
+        "tarnwick_offers",
+        "tarnwick_desk"
+      ],
+      "url": "tarnwick_offers"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>X7B9 Crosscheck (prototype)</title>
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="crosscheck.css">
+    <script type="module" src="js/page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <p class="demo">Prototype. The three institutions are fictional. Tax rules are quoted from the official Romanian Fiscal Code, but nothing here is investment, legal or tax advice.</p>
+    <header class="hero">
+      <h1>X7B9 Crosscheck</h1>
+      <p class="lead">Banks and brokers now answer through their own AI agents. Your agent asks them for an offer on your plan. Each institution's site hands its offer back with its agent's answer, and Crosscheck checks every claim in that offer against the institution's published documents, the register and the law, so you see what is verified, what is only claimed, and what is contradicted.</p>
+      <p class="try"><button id="check-published-top" class="check-published" type="button">See it work: check the three institutions' published offers</button> <span>No key or sign-up. It runs in your browser in about a second and fills the claim ledger below.</span></p>
+    </header>
+    <main>
+      <section class="how" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol>
+          <li><strong>You state your plan.</strong> <span id="plan"></span></li>
+          <li><strong>Your agent asks each institution's agent</strong>, on its own website, after you agree on a card.</li>
+          <li><strong>Crosscheck splits each offer into claims</strong> and checks them in code, against dated copies of the register, the institution's own documents and the tax law. A language model never decides whether a claim holds.</li>
+          <li><strong>What is not checked.</strong> Crosscheck gives a status only to the claims of each institution's published offer, word for word as in its dated copy. Any other wording an institution's site or agent sends is marked not checked: it is neither confirmed nor contradicted. The assistant does not check a claim you type. The demo plan is a EUR 300,000 ETF portfolio, with sources captured on the date shown in the ledger.</li>
+        </ol>
+      </section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask for offers, then check them</h2>
+        <p>Use your own LLM key in the settings below. Try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Each institution's site gets only the request shown on its consent card.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+      <section id="ledger" aria-labelledby="ledger-heading">
+        <h2 id="ledger-heading">Claim ledger</h2>
+        <p>Each new message starts with an empty ledger. The offers check fills it with the institutions' results, the evidence behind each claim and the summary code wrote. A message sent while the assistant is still working empties it too, and nothing more is shown in that turn: ask for the offers again when the assistant has finished. A claim you type in the chat is not checked. Only this ledger shows what code checked; the assistant's words in the chat are not a check. No key? <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks, in your browser, on the claims each institution's sales page makes.</p>
+        <div id="ledger-cards"><p id="ledger-empty">No checks yet.</p></div>
+      </section>
+      <section class="rules" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">The rules Crosscheck applies</h2>
+        <ul id="rules"></ul>
+        <p class="rule-meta">Source: Romanian Fiscal Code (Law 227/2015), consolidated text on the official Legislative Portal. Each rule is kept as data, with its article and the date it applies from.</p>
+      </section>
+      <section class="others" aria-labelledby="others-heading">
+        <h2 id="others-heading">For other agent sites</h2>
+        <p>Any agent site can call <code>verify_claims</code> through this site's action bridge before it passes an institution's claim on to its visitor. It gives a status only to a claim that repeats, word for word, a claim of that institution's published offer; any other wording comes back not checked. See <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>
