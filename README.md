@@ -71,6 +71,10 @@ The `runtime/` folders are unmodified copies of the reference browser runtime
 (Apache-2.0, see `runtime/LICENSE.txt`), which bundles third-party code under MIT; keep
 those notices.
 
+## Author
+
+Cosmin Ruse ([1XCosmin](https://github.com/1XCosmin)).
+
 ## License
 
-Apache-2.0. See `LICENSE`.
+Apache-2.0. See `LICENSE` and `NOTICE`.

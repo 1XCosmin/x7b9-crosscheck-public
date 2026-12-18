@@ -1,0 +1,8 @@
+X7B9 Crosscheck
+Copyright 2026 Cosmin Ruse
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The runtime/ folders contain unmodified copies of the reference browser runtime
+from cognizant-ai-labs/agentic-web, licensed under the Apache License, Version 2.0
+(see runtime/LICENSE.txt), which bundles third-party code under the MIT License.
