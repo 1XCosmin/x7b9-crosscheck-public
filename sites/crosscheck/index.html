@@ -30,8 +30,8 @@
       </section>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask for offers, then check them</h2>
-        <p>Use your own LLM key in the settings below. Try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
-        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Each institution's site gets only the request shown on its consent card.</p>
+        <p><strong>Without a key, a scripted demo agent answers here, not a language model.</strong> Send any message: it asks the three institutions for their offer on the EUR 300,000 plan with a fixed request, then repeats what code wrote. To talk to a real model, connect Otari or OpenRouter, or paste your own key, in the settings below, and try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
+        <p class="assistant-note">Without a key, your messages go to this site's scripted agent, which does not use what they say. With a key, your messages and this page's data go to the LLM provider you choose. Each institution's site gets only the request shown on its consent card.</p>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -45,7 +45,7 @@
       <section id="ledger" aria-labelledby="ledger-heading">
         <h2 id="ledger-heading">Claim ledger</h2>
         <p class="ledger-intro">Only this ledger shows what code checked; the assistant's words in the chat are not a check. Each new message starts with an empty ledger. A message sent while the assistant is still working empties it too, and no offer results are shown for the rest of that turn: ask for the offers again when the assistant has finished.</p>
-        <p class="try-again">No key? <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks, in your browser.</p>
+        <p class="try-again">Or check the offers directly: <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks in your browser, without the agents.</p>
         <div id="ledger-cards"><p id="ledger-empty">No checks yet.</p></div>
       </section>
       <section class="rules" aria-labelledby="rules-heading">

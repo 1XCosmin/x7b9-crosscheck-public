@@ -18,6 +18,11 @@ supported, not checked) and writes the summary. The page gives no status to a
 claim a visitor types, and its assistant is instructed not to judge one. The demo plan is a EUR 300,000 ETF portfolio, and the sources are a
 copy dated 17 December 2026.
 
+Without a key, a scripted demo agent answers instead of a language model: it asks the
+three institutions with a fixed request, then repeats the summary code wrote, and the page
+labels it as a mock. A visitor's key goes to the AI provider the visitor chooses, never to
+the scripted agent.
+
 Built with AI assistance and tested in separate AI review runs.
 
 Work in progress for the Open Agentic Web Challenge.
@@ -44,6 +49,10 @@ Work in progress for the Open Agentic Web Challenge.
   condition the claim states with the demo register, the institution's documents and the
   tax rates and holding periods written in `crosscheck.js`; the claim is verified only if every condition holds. Change a source a claim
   depends on and its status can change; the tests do this for specific claims.
+- `sites/crosscheck/_worker.js`: the scripted demo agent, served by the Crosscheck site as
+  a Cloudflare Pages worker and declared in the manifest as its mock default router. It
+  does not use what a visitor writes, refuses any request that carries a key, and its
+  answers say they are scripted. Every other path is a static file.
 - `sites/brightwater/`, `sites/lindengrove/`, `sites/tarnwick/`: three fictional
   institutions, each with its own sales agent instructed to answer from its published offer.
 - `sites/institutions.mjs`: the fictional institutions' data, from which
@@ -66,8 +75,12 @@ node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs sites/brightwa
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs sites/lindengrove --port 8092 --open-as localhost
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs sites/tarnwick --port 8093 --open-as localhost
 node --test sites/tests/checks.test.mjs
+node --test sites/tests/scripted.test.mjs
 AGENTIC_WEB=<agentic-web> node --test sites/tests/interop.test.mjs
 ```
+
+The reference serve script serves static files only, so on this computer the scripted
+agent does not answer: use a key, or the keyless button.
 
 The `runtime/` folders are unmodified copies of the reference browser runtime
 (Apache-2.0, see `runtime/LICENSE.txt`), which bundles third-party code under MIT; keep

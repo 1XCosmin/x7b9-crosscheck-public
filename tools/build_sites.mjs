@@ -371,6 +371,8 @@ How to work:
     const peers = Institutions.LIST.map((institution) => this.origins[institution.id]);
     const manifest = this.manifest("X7B9 Crosscheck Assistant (prototype)", "x7b9_crosscheck", "crosscheck_desk", description,
       ["agentified-website", "verification", "demo-data"], samples, peers, ["verify_offers"], "#1f5f5b");
+    // Without a key, the site's scripted demo agent (_worker.js) answers; a visitor's key goes to Otari.
+    manifest.llm_router = { base_url: `${this.origins.crosscheck}/scripted/v1`, mock: true, byok_router: SiteBuilder.ROUTER.byok_router };
     await writeFile(path.join(folder, "agent-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     await writeFile(path.join(folder, "links.json"), `${JSON.stringify({ version: 1, networks: { x7b9_crosscheck: {} } }, null, 2)}\n`);
     this.compile(folder, "x7b9_crosscheck");
