@@ -22,6 +22,8 @@ Built with AI assistance and tested in separate AI review runs.
 
 Work in progress for the Open Agentic Web Challenge.
 
+![X7B9 Crosscheck public architecture: the visitor, three fictional institutions on their own sites, the Crosscheck site and its sources](docs/architecture.svg)
+
 ## What is here
 
 - `sites/crosscheck/`: the Crosscheck site. Network `x7b9_crosscheck` with one agent:
