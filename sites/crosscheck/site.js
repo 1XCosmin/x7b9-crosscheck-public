@@ -14,7 +14,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Tell me your plan, for example moving a EUR 300,000 ETF portfolio. With your OK I ask three institutions' assistants for their offer, then code checks every claim in the offers their sites hand over against their published documents, the register and the law.";
+  static GREETING = "Tell me your plan, for example moving a EUR 300,000 ETF portfolio. With your OK I ask three fictional institutions' assistants for their offer, then code checks the claims of each published offer against the institution's documents, a demo register and the law.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

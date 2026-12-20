@@ -10,7 +10,7 @@ import { SourcePack } from "./source-pack.js";
  * Renders check results into the page.
  */
 export class Ledger {
-  static CHANGED = "Nothing is shown for this turn: you sent a new message while the assistant was still working, and its results would answer your earlier request. When the assistant has finished, ask for the offers again.";
+  static CHANGED = "No offer results are shown for this turn: you sent a new message while the assistant was still working, and its results would answer your earlier request. When the assistant has finished, ask for the offers again.";
 
   static LABELS = {
     verified: "Verified",
@@ -62,6 +62,7 @@ export class Ledger {
     }
     if (result.summary) {
       Ledger.showSummary(result.summary);
+      Ledger.tally(result.institutions);
     }
     for (const one of result.institutions) {
       if (one.ok) {
@@ -107,6 +108,7 @@ export class Ledger {
   static reset() {
     document.querySelector("#ledger-cards")?.replaceChildren();
     document.querySelector("#ledger-summary")?.remove();
+    document.querySelector("#ledger-tally")?.remove();
     document.querySelector("#ledger-empty")?.remove();
   }
 
@@ -133,6 +135,29 @@ export class Ledger {
     heading.append(" ", Ledger.element("span", "fictional", "fictional"));
     card.append(heading, Ledger.element("p", "why", text));
     document.querySelector("#ledger-cards").append(card);
+  }
+
+  /**
+   * One line above the summary with the count of each status across the institutions checked
+   * in this run, contradictions first. It only adds up the counts code already set.
+   */
+  static tally(institutions) {
+    const totals = {};
+    for (const one of institutions) {
+      for (const [status, count] of Object.entries(one.ok ? one.counts : {})) {
+        totals[status] = (totals[status] || 0) + count;
+      }
+    }
+    const order = ["contradicted", "unsupported", "individual_term", "not_checked", "verified"];
+    const line = Ledger.element("p", "tally");
+    line.id = "ledger-tally";
+    line.append(Ledger.element("span", "tally-label", "Across the offers checked:"), " ");
+    for (const status of order) {
+      if (totals[status]) {
+        line.append(Ledger.badge(status, `${totals[status]} ${Ledger.LABELS[status].toLowerCase()}`), " ");
+      }
+    }
+    document.querySelector("#ledger-summary")?.before(line);
   }
 
   /**

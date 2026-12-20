@@ -359,7 +359,7 @@ How to work:
   async buildCrosscheck() {
     const folder = path.join(SITES, "crosscheck");
     await this.copyShared(folder);
-    await this.writeSiteJs(folder, "Tell me your plan, for example moving a EUR 300,000 ETF portfolio. With your OK I ask three institutions' assistants for their offer, then code checks every claim in the offers their sites hand over against their published documents, the register and the law.");
+    await this.writeSiteJs(folder, "Tell me your plan, for example moving a EUR 300,000 ETF portfolio. With your OK I ask three fictional institutions' assistants for their offer, then code checks the claims of each published offer against the institution's documents, a demo register and the law.");
     await writeFile(path.join(folder, "js", "source-pack.js"), this.sourcePack());
     const description = "Ask several institutions' agents for an offer, then check each claim against primary documents.";
     const samples = [
