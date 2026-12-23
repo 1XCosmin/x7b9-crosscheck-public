@@ -8,6 +8,7 @@
  */
 export class Rules {
   static SOURCE = "Codul fiscal (Legea 227/2015), consolidated text, legislatie.just.ro/Public/DetaliiDocument/171282";
+  static URL = "https://legislatie.just.ro/Public/DetaliiDocument/171282";
   static CHECKED = "2026-12-17";
 
   /**
@@ -81,7 +82,8 @@ export class Rules {
    * A rule as a piece of evidence.
    *
    * :param id: The rule id.
-   * :return: {source, captured, quote}.
+   * :return: {source, captured, quote, summary, url, link}; url is the consolidated act
+   *     on the official Legislative Portal, which has no address for a single article.
    */
   static evidence(id) {
     const rule = Rules.get(id);
@@ -90,6 +92,8 @@ export class Rules {
       captured: Rules.CHECKED,
       quote: rule.quote,
       summary: rule.summary,
+      url: Rules.URL,
+      link: "open the official consolidated text",
     };
   }
 }

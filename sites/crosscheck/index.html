@@ -10,15 +10,26 @@
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <p class="demo">Prototype. The three institutions and the register are fictional. Tax rules are quoted from the official Romanian Fiscal Code, but nothing here is investment, legal or tax advice.</p>
+    <p class="demo">Prototype. The institutions and the register are fictional; the tax rules are from the Romanian Fiscal Code. Not investment, legal or tax advice.</p>
     <header class="hero">
-      <p class="eyebrow">Open agentic website · claim verification</p>
-      <h1>X7B9 Crosscheck</h1>
-      <p class="question">When financial institutions answer through AI agents, who checks their claims for the customer?</p>
-      <p class="lead">Your agent is instructed to ask three fictional institutions for an offer, each on its own site and only after you agree. Code, not a language model, checks the claims of each published offer against the institution's documents, a demo register and the Romanian Fiscal Code, and shows what is verified, what is only claimed and what is contradicted.</p>
-      <p class="try"><button id="check-published-top" class="check-published" type="button">See it work: check the three institutions' published offers</button> <span>No key or sign-up. It runs in your browser in about a second and fills the claim ledger below.</span></p>
+      <div class="hero-text">
+        <p class="eyebrow">X7B9 Crosscheck</p>
+        <h1>An AI agent says your tax is withheld for you. Is it?</h1>
+        <p class="lead">Your agent asks three institutions for an offer, each on its own site. Then code, not a language model, checks what each site sent back against its documents and the law.</p>
+      </div>
+      <div id="example" class="example"></div>
+      <div class="hero-actions">
+        <button id="ask-agent" type="button">Send your agent to ask</button>
+        <button id="check-published-top" class="check-published" type="button">See all 11 claims checked</button>
+        <p>No key or sign-up. Without a key, a scripted demo agent asks, not a language model.</p>
+      </div>
     </header>
     <main>
+      <section class="adds" aria-labelledby="adds-heading">
+        <h2 id="adds-heading">What your agent adds: each offer comes from the institution’s own site</h2>
+        <div id="adds-cards"></div>
+        <p class="adds-note">Examples from the demo, worked out by the same code when this page opened.</p>
+      </section>
       <section class="how" aria-labelledby="how-heading">
         <h2 id="how-heading">How it works</h2>
         <ol>
@@ -48,14 +59,20 @@
         <p class="try-again">Or check the offers directly: <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks in your browser, without the agents.</p>
         <div id="ledger-cards"><p id="ledger-empty">No checks yet.</p></div>
       </section>
+      <section id="whatif" class="whatif" aria-labelledby="whatif-heading">
+        <h2 id="whatif-heading">Change a source, watch the verdict</h2>
+        <p class="ledger-intro">Code works out each status in your browser. Test it on three of the 11 claims: change a source on a copy kept in this section only, and the same code checks the same published claim again, in your browser. The ledger and the institutions' own pages do not change.</p>
+        <div id="whatif-cards"></div>
+      </section>
       <section class="rules" aria-labelledby="rules-heading">
         <h2 id="rules-heading">The rules Crosscheck applies</h2>
         <ul id="rules"></ul>
-        <p class="rule-meta">Source: Romanian Fiscal Code (Law 227/2015), consolidated text on the official Legislative Portal. Each rule is shown with its article and the date it applies from; the rates and holding periods are compared in code.</p>
+        <p class="rule-meta">Source: Romanian Fiscal Code (Law 227/2015), <a id="rules-act" href="https://legislatie.just.ro/Public/DetaliiDocument/171282" target="_blank" rel="noopener">consolidated text on the official Legislative Portal</a>. Each rule is shown with its article and the date it applies from; the rates and holding periods are compared in code.</p>
       </section>
       <section class="others" aria-labelledby="others-heading">
         <h2 id="others-heading">For other agent sites</h2>
-        <p>Any agent site can call <code>verify_claims</code> through this site's action bridge before it passes an institution's claim on to its visitor. It gives a status only to a claim that repeats, word for word, a claim of that institution's published offer; any other wording comes back not checked. See <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+        <p>Any agent site can call <code>verify_claims</code> through this site's action bridge before it passes an institution's claim on to its visitor. It gives a status only to a claim that repeats, word for word, a claim of that institution's published offer; any other wording comes back not checked. It is declared in <a href="bridge/bridge-actions.js">bridge/bridge-actions.js</a>.</p>
+        <p><strong>A keyless demo router you can reuse.</strong> A site that offers only a bring-your-own-key router cannot be tried by a visitor who has no API key. The logic of the scripted agent that answers such visitors here is published as a one-file kit with no dependencies: your script names the tools to call, their order and their fixed arguments. Nothing a visitor writes is copied into a tool call, a request that carries an <code>Authorization</code> header is refused, and every answer opens with your script's note, which is there to say the agent is scripted. It is in <a href="https://github.com/1XCosmin/x7b9-crosscheck-public/tree/main/kit/keyless-demo-router" target="_blank" rel="noopener"><code>kit/keyless-demo-router</code></a> in this site's repository, with tests that check it against this site's own agent.</p>
       </section>
     </main>
   </body>

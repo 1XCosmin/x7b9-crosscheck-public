@@ -109,6 +109,7 @@ export class Ledger {
     document.querySelector("#ledger-cards")?.replaceChildren();
     document.querySelector("#ledger-summary")?.remove();
     document.querySelector("#ledger-tally")?.remove();
+    document.querySelector("#ledger-pointer")?.remove();
     document.querySelector("#ledger-empty")?.remove();
   }
 
@@ -139,7 +140,8 @@ export class Ledger {
 
   /**
    * One line above the summary with the count of each status across the institutions checked
-   * in this run, contradictions first. It only adds up the counts code already set.
+   * in this run, contradictions first. It only adds up the counts code already set. Under it, a line
+   * leads to the experiments, which would otherwise sit below every claim of the run.
    */
   static tally(institutions) {
     const totals = {};
@@ -157,7 +159,12 @@ export class Ledger {
         line.append(Ledger.badge(status, `${totals[status]} ${Ledger.LABELS[status].toLowerCase()}`), " ");
       }
     }
-    document.querySelector("#ledger-summary")?.before(line);
+    const pointer = Ledger.element("p", "whatif-pointer", "Are these statuses worked out, or written in advance? ");
+    pointer.id = "ledger-pointer";
+    const link = Ledger.element("a", "", "Change a source and watch the verdict");
+    link.href = "#whatif";
+    pointer.append(link, ".");
+    document.querySelector("#ledger-summary")?.before(line, pointer);
   }
 
   /**
@@ -192,7 +199,7 @@ export class Ledger {
         block.append(Ledger.element("p", "quote", source.quote));
         const cite = Ledger.element("cite", "", `${source.source}${source.captured ? `, captured ${source.captured}` : ""}`);
         if (source.url && /^https?:\/\//.test(source.url)) {
-          const link = Ledger.element("a", "", "open the page");
+          const link = Ledger.element("a", "", source.link || "open the page");
           link.href = source.url;
           link.target = "_blank";
           link.rel = "noopener";
@@ -240,6 +247,10 @@ export class Ledger {
       item.append(Ledger.element("strong", "", `${rule.article}: `), rule.summary, " ");
       item.append(Ledger.element("span", "rule-meta", `In force from ${rule.valid_from}. Checked on the official consolidated text ${Rules.CHECKED} (${rule.status}).`));
       list.append(item);
+    }
+    const act = document.querySelector("#rules-act");
+    if (act) {
+      act.href = Rules.URL;
     }
   }
 

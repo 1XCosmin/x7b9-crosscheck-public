@@ -49,6 +49,15 @@ Work in progress for the Open Agentic Web Challenge.
   condition the claim states with the demo register, the institution's documents and the
   tax rates and holding periods written in `crosscheck.js`; the claim is verified only if every condition holds. Change a source a claim
   depends on and its status can change; the tests do this for specific claims.
+- `sites/crosscheck/js/hero.js`: the first screen. The claim it opens with, its status, the
+  counts per institution and the altered offer are worked out by the same code when the page
+  opens, and marked as examples from the demo; its main button sends the demo question.
+- `sites/crosscheck/js/whatif.js`: the page's "Change a source, watch the verdict"
+  section. A visitor changes a fact the checks read and the lines that state it, on a copy
+  kept in that section only, and `evaluate` checks the same published claim again. It also
+  shows what a withholding claim is worth in income tax on one example gain.
+- `kit/keyless-demo-router/`: the scripted agent as a one-file kit other agent sites can
+  reuse, with a script per site, a local server and its own README.
 - `sites/crosscheck/_worker.js`: the scripted demo agent, served by the Crosscheck site as
   a Cloudflare Pages worker and declared in the manifest as its mock default router. It
   does not use what a visitor writes, refuses any request that carries a key, and its
@@ -76,11 +85,15 @@ node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs sites/lindengr
 node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs sites/tarnwick --port 8093 --open-as localhost
 node --test sites/tests/checks.test.mjs
 node --test sites/tests/scripted.test.mjs
+node --test sites/tests/hero.test.mjs
+node --test sites/tests/whatif.test.mjs
+node --test sites/tests/kit.test.mjs
 AGENTIC_WEB=<agentic-web> node --test sites/tests/interop.test.mjs
 ```
 
-The reference serve script serves static files only, so on this computer the scripted
-agent does not answer: use a key, or the keyless button.
+The reference serve script serves static files only, so with it the scripted agent does
+not answer on this computer. To have it answer, serve the Crosscheck site with the kit's
+server instead: `node kit/keyless-demo-router/serve.mjs sites/crosscheck 8090 127.0.0.1`.
 
 The `runtime/` folders are unmodified copies of the reference browser runtime
 (Apache-2.0, see `runtime/LICENSE.txt`), which bundles third-party code under MIT; keep
