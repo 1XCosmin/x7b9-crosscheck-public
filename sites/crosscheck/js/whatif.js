@@ -35,7 +35,7 @@ export class WhatIf {
       institution: "lindengrove",
       topic: "tax_withholding_at_source",
       title: "Who carries out the client's transactions?",
-      lead: "The tax is withheld by an intermediary that carries out the client's transactions and is resident in Romania or has a branch there with intermediary status (Fiscal Code art. 96^1(1), as this demo reads it). Brightwater's branch does not carry them out, so its tax claim is contradicted in the ledger; Lindengrove does, so its claim is verified. Take that away from Lindengrove on a copy, and its sentence fails too.",
+      lead: "The tax is withheld by an intermediary that carries out the client's transactions and is resident in Romania or has a permanent establishment there with intermediary status (Fiscal Code art. 96^1(1), as this demo reads it). Brightwater's branch does not carry them out, so its tax claim is contradicted in the ledger; Lindengrove does, so its claim is verified. Take that away from Lindengrove on a copy, and its sentence fails too.",
       legend: "Lindengrove's sources say",
       control: {
         kind: "choice",
