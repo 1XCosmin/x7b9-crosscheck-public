@@ -1,6 +1,6 @@
 // "Your own numbers": what the two tax regimes mean for a gain the visitor types, which
-// regime each institution's checked claim would put the visitor in, and the questions the
-// same rules put to any intermediary. Code works everything out from the rules in rules.js
+// regime each institution's checked claim would put the visitor in (shown in the result
+// rows, result.js), and the questions the same rules put to any intermediary. Code works everything out from the rules in rules.js
 // and from the statuses the ledger shows. A number typed here is not a claim, so nothing
 // typed gets a status.
 import { Ledger } from "./ledger.js";
@@ -117,9 +117,9 @@ export class Stake {
     const rates = Stake.rates();
     const who = Rules.get("withholding-who").article;
     return [
-      { ask: "Which entity carries out my transactions: your company or branch in Romania, or an entity outside Romania that my orders are passed to?", basis: who },
-      { ask: "Is the entity that carries them out itself tax resident in Romania, or the Romanian permanent establishment of a non-resident, with intermediary status?", basis: who },
-      { ask: `Does that entity calculate and withhold the tax on each of my gains, ${rates.long}% when held ${rates.days} days or more and ${rates.short}% when less?`, basis: Rules.get("withholding-rates").article },
+      { ask: "Which company provides my investment service and takes my orders: your company or branch in Romania, or a company outside Romania, even one of the same brand?", basis: who },
+      { ask: "Is that company itself tax resident in Romania, or the Romanian permanent establishment of a non-resident, with intermediary status?", basis: who },
+      { ask: `Does that company calculate and withhold the tax on each of my gains, ${rates.long}% when held ${rates.days} days or more and ${rates.short}% when less, also when another broker executes my orders or holds my securities?`, basis: Rules.get("withholding-rates").article },
       { ask: "If it does: do you confirm that my losses on transactions through it are final, not offset and not carried forward?", basis: Rules.get("intermediary-losses").article },
       { ask: "Will you give me these answers in writing?", basis: "" },
     ];
@@ -144,7 +144,7 @@ export class Stake {
     const slip = Ledger.element("div", "slip");
     slip.id = "slip";
     slip.append(Ledger.element("h3", "", "Questions for your own broker"));
-    slip.append(Ledger.element("p", "", "These questions follow the conditions the tax rules set. For the demo's three fictional institutions, code checks who carries out the transactions against their documents and a register. For your own broker nobody has checked anything: ask."));
+    slip.append(Ledger.element("p", "", "These questions follow the conditions the tax rules set. For the demo's three fictional institutions, code checks whose intermediary the client is against their documents and a register. For your own broker nobody has checked anything: ask."));
     slip.append(Ledger.element("p", "slip-sums", `On a gain of ${Stake.eur(sums.gain)} held ${held === "long" ? `${rates.days} days or more` : `less than ${rates.days} days`}: ${Stake.eur(sums.withheld)} if the tax is withheld at source (${sums.rate}%), ${Stake.eur(sums.declared)} if you declare it yourself (${rates.declared}%). Difference: ${Stake.eur(sums.difference)}.`));
     const list = document.createElement("ol");
     for (const question of Stake.questions()) {
@@ -155,7 +155,7 @@ export class Stake {
       list.append(item);
     }
     slip.append(list);
-    slip.append(Ledger.element("p", "", `How to read the answers, as this demo reads the rule: tax is withheld at source only when the entity that carries out your transactions is itself resident in Romania, or is the Romanian permanent establishment of a non-resident, with intermediary status. A Romanian branch that does not carry out the transactions does not qualify. If the answers do not show that, expect to declare the net annual gain yourself and pay ${rates.declared}% through the annual tax return (Fiscal Code ${Rules.get("self-declared").article}). An answer nobody will put in writing settles nothing either way.`));
+    slip.append(Ledger.element("p", "", `How to read the answers, as this demo reads the rule: tax is withheld at source only when the intermediary that provides your investment service and takes your orders is itself resident in Romania, or is the Romanian permanent establishment of a non-resident, with intermediary status. It may pass your orders to another broker for execution. A bank, branch or office in Romania does not qualify when the investment service is provided by a company abroad, even one of the same brand. If the answers do not show that, expect to declare the net annual gain yourself and pay ${rates.declared}% through the annual tax return (Fiscal Code ${Rules.get("self-declared").article}). An answer nobody will put in writing settles nothing either way.`));
     const foot = Ledger.element("p", "slip-foot", `Income tax only, at the rates in force from ${Stake.since()}, on one gain with no losses to offset. Not tax advice. Rules read on the official text on ${Rules.CHECKED}: `);
     const link = Ledger.element("a", "", Rules.URL.replace("https://", ""));
     link.href = Rules.URL;
@@ -167,52 +167,45 @@ export class Stake {
   }
 
   /**
-   * Draw the result for what the controls hold.
+   * What the controls hold.
+   *
+   * :return: {sums, held}, or null when the gain typed is not one the page computes on.
+   */
+  static current() {
+    const input = document.querySelector("#yours-gain");
+    const held = document.querySelector("input[name=yours-held]:checked");
+    if (!input || !held || !Stake.accepts(input.value.trim())) {
+      return null;
+    }
+    return { sums: Stake.compute(input.value.trim(), held.value), held: held.value };
+  }
+
+  /**
+   * Draw what the controls hold: the tax under each regime beside them, and the slip of
+   * questions in its own section. The result rows follow through the "crosscheck:stake"
+   * event.
    */
   static draw() {
-    const card = document.querySelector("#yours-card");
-    const out = card.querySelector(".yours-out");
-    const value = card.querySelector("#yours-gain").value.trim();
-    const held = card.querySelector("input[name=yours-held]:checked").value;
-    if (!Stake.accepts(value)) {
+    const out = document.querySelector("#yours-card .yours-out");
+    const broker = document.querySelector("#broker-slip");
+    const now = Stake.current();
+    if (!now) {
       out.replaceChildren(Ledger.element("p", "whatif-refused", `Type a whole number of euros, from ${Stake.LIMITS.min.toLocaleString("en")} to ${Stake.LIMITS.max.toLocaleString("en")}.`));
+      document.dispatchEvent(new CustomEvent("crosscheck:stake", { detail: null }));
       return;
     }
-    const sums = Stake.compute(value, held);
+    const { sums, held } = now;
     const rates = Stake.rates();
-    const parts = [];
     const both = Ledger.element("p", "yours-both");
     both.append(Ledger.element("strong", "", `Under the law, for a gain from ${Stake.since()} on: `), `${Stake.eur(sums.withheld)} if an intermediary that qualifies withholds the tax (${sums.rate}%), or ${Stake.eur(sums.declared)} if you declare the gain yourself (${rates.declared}%). The difference is ${Stake.eur(sums.difference)}.`);
-    parts.push(both);
-    const lines = Stake.lines(Ledger.lastRun, sums);
-    if (lines.length) {
-      parts.push(Ledger.element("p", "yours-title", "Which one applies depends on whether the institution's claim is true. From the ledger above, which checks the claim against the sources:"));
-      for (const line of lines) {
-        const row = Ledger.element("div", `yours-line yours-${line.regime}`);
-        const head = Ledger.element("p", "yours-name");
-        head.append(Ledger.element("strong", "", line.name), " ");
-        if (line.status) {
-          head.append(Ledger.badge(line.status, Ledger.LABELS[line.status]));
-        }
-        row.append(head, Ledger.element("p", "", line.text));
-        if (line.ledger) {
-          row.append(Ledger.element("p", "slip-basis", `From the ledger: ${line.ledger}`));
-        }
-        parts.push(row);
-      }
-    } else {
-      const none = Ledger.element("p", "yours-title", "Which one applies depends on whether an institution's claim is true. No offers are checked yet: ");
-      const link = Ledger.element("a", "", "send your agent to ask");
-      link.href = "#assistant";
-      none.append(link, ", and each institution's line appears here.");
-      parts.push(none);
+    out.replaceChildren(both);
+    if (broker) {
+      const print = Ledger.element("button", "slip-print", "Print the questions");
+      print.type = "button";
+      print.addEventListener("click", Stake.print);
+      broker.replaceChildren(Stake.slip(sums, held), print);
     }
-    parts.push(Stake.slip(sums, held));
-    const print = Ledger.element("button", "slip-print", "Print the questions");
-    print.type = "button";
-    print.addEventListener("click", Stake.print);
-    parts.push(print);
-    out.replaceChildren(...parts);
+    document.dispatchEvent(new CustomEvent("crosscheck:stake", { detail: now }));
   }
 
   /**
@@ -246,7 +239,7 @@ export class Stake {
       return;
     }
     const rates = Stake.rates();
-    const box = Ledger.element("div", "whatif-card");
+    const box = Ledger.element("div", "yours-bar");
     const row = Ledger.element("div", "whatif-number");
     const input = document.createElement("input");
     input.type = "number";
@@ -256,11 +249,11 @@ export class Stake {
     input.step = "100";
     input.value = String(Stake.LIMITS.start);
     input.inputMode = "numeric";
-    const label = Ledger.element("label", "", "Your gain on a sale, in EUR");
+    const label = Ledger.element("label", "", "Your own numbers: a gain on a sale of EUR");
     label.htmlFor = input.id;
     row.append(label, input);
     const held = document.createElement("fieldset");
-    held.append(Ledger.element("legend", "", "You held the securities"));
+    held.append(Ledger.element("legend", "", "held"));
     for (const [value, text] of [["long", `${rates.days} days or more`], ["short", `less than ${rates.days} days`]]) {
       const option = document.createElement("label");
       const radio = document.createElement("input");
@@ -277,7 +270,6 @@ export class Stake {
     out.setAttribute("aria-live", "polite");
     box.append(row, held, out);
     card.replaceChildren(box);
-    document.addEventListener("crosscheck:ledger", Stake.draw);
     Stake.draw();
   }
 }

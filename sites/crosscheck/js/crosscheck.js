@@ -414,14 +414,16 @@ export class Crosscheck {
   /**
    * A claim that Romanian capital gains tax is, or is not, withheld at source, for whom and
    * at which rates. A true premise (a branch exists) does not make the conclusion true: the
-   * structure must also carry out the client's transactions. Each rate must come with the
+   * client's transactions must also be made through the structure, as the client's own
+   * intermediary; whether it executes the orders itself or passes them on for execution is
+   * a separate fact, read only for claims about who executes. Each rate must come with the
    * holding period it applies to.
    */
   static checkWithholding(firm, claim, record) {
     const facts = firm.register.facts;
     const evidence = [Crosscheck.registerEvidence(firm)];
     const denial = Crosscheck.docsAbout(firm, /does not calculate or withhold|declare and pay the tax .* themselves/i);
-    const qualifies = (facts.tax_resident || facts.romanian_presence === "branch") && facts.romanian_structure_executes_orders && !denial.length;
+    const qualifies = (facts.tax_resident || facts.romanian_presence === "branch") && facts.romanian_structure_is_client_intermediary && !denial.length;
     const condition = Crosscheck.docsAbout(firm, /clients who open their account through/i);
     const findings = [];
     const losses = "Through an intermediary, losses are not offset or carried forward (art. 97(8^5)). For an active trader with losses, the self-declared regime can cost less.";

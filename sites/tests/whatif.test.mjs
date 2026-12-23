@@ -10,7 +10,7 @@ import { SourcePack } from "../crosscheck/js/source-pack.js";
 import { WhatIf } from "../crosscheck/js/whatif.js";
 
 const status = (id, value) => WhatIf.run(id, value).result.status;
-const CHANGED = [["who-executes", "abroad"], ["promotion-months", "2"], ["promotion-months", "7"], ["promotion-months", "11"],
+const CHANGED = [["who-intermediary", "routed"], ["who-intermediary", "abroad"], ["promotion-months", "2"], ["promotion-months", "7"], ["promotion-months", "11"],
   ["turnover-cap", "none"], ["turnover-cap", "10000"], ["turnover-cap", "250000"], ["turnover-cap", "1000000"]];
 
 test("each experiment starts from the entry as published, with the ledger's own result", () => {
@@ -24,13 +24,24 @@ test("each experiment starts from the entry as published, with the ledger's own 
   }
 });
 
-test("a bank that passes the orders to a broker abroad no longer withholds: verified becomes contradicted", () => {
-  assert.equal(status("who-executes", "published"), "verified");
-  const run = WhatIf.run("who-executes", "abroad");
-  assert.equal(run.claim.text, "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year.");
-  assert.equal(run.result.status, "contradicted");
-  assert.deepEqual(run.facts, [{ source: "Register data", label: "The institution's Romanian structure executes its clients' orders", before: "yes", after: "no" }]);
-  assert.deepEqual(run.changes.map((change) => change.source), ["Register extract (fictional demo register)", "Lindengrove Bank, Tax on your investment gains"]);
+test("a bank that passes the orders abroad for execution still withholds; one the client has no contract with does not", () => {
+  assert.equal(status("who-intermediary", "published"), "verified");
+  const routed = WhatIf.run("who-intermediary", "routed");
+  assert.equal(routed.claim.text, "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year.");
+  assert.equal(routed.result.status, "verified");
+  assert.deepEqual(routed.facts, [{ source: "Register data", label: "The institution's Romanian structure executes its clients' orders", before: "yes", after: "no" }]);
+  assert.deepEqual(routed.changes.map((change) => change.source), ["Register extract (fictional demo register)", "Lindengrove Bank, Tax on your investment gains"]);
+  assert.ok(routed.changes.some((change) => /passes them to a partner broker outside Romania, which executes them/.test(change.after) && /calculates, withholds and pays the tax/.test(change.after)));
+  const abroad = WhatIf.run("who-intermediary", "abroad");
+  assert.equal(abroad.result.status, "contradicted");
+  assert.deepEqual(abroad.facts.map((fact) => [fact.label, fact.before, fact.after]), [
+    ["The client's transactions are made through the institution's Romanian structure, as the client's own intermediary", "yes", "no"],
+    ["The institution's Romanian structure executes its clients' orders", "yes", "no"],
+  ]);
+  assert.deepEqual(abroad.changes.map((change) => change.source), ["Register extract (fictional demo register)", "Lindengrove Bank, Tax on your investment gains"]);
+  const experiment = WhatIf.EXPERIMENTS.find((item) => item.id === "who-intermediary");
+  assert.match(experiment.lead, /send Lindengrove's orders abroad for execution and the claim still holds; move the client's contract and account abroad and it fails\. In the explanations below, "carries out the client's transactions" is the law's phrase as this demo reads it: the transactions are made through that intermediary, whoever executes the orders\.$/);
+  assert.match(experiment.lead, /as this demo reads them/);
 });
 
 test("no experiment shows a claim that says 'nothing to declare' as verified", () => {
@@ -72,7 +83,7 @@ test("the turnover cap sets the status of the no-limit claim, for any cap typed"
 test("a changed copy shows the fact the check reads and every line that states it", () => {
   for (const [id, value] of CHANGED) {
     const run = WhatIf.run(id, value);
-    assert.equal(run.facts.length, 1, `${id}/${value} changes one fact the check reads`);
+    assert.equal(run.facts.length, id === "who-intermediary" && value === "abroad" ? 2 : 1, `${id}/${value} changes the facts the check reads`);
     assert.ok(run.changes.length >= 2, `${id}/${value} changes the lines that state it`);
   }
 });
@@ -108,7 +119,7 @@ test("an experiment never changes the source pack, so the ledger's results stay 
 
 test("only the values an experiment states are taken", () => {
   assert.throws(() => WhatIf.run("no-such"), /No experiment/);
-  for (const [id, value] of [["who-executes", "x"], ["promotion-months", "12"], ["promotion-months", "18"], ["promotion-months", "1"], ["promotion-months", "7.5"],
+  for (const [id, value] of [["who-intermediary", "x"], ["who-intermediary", "published "], ["promotion-months", "12"], ["promotion-months", "18"], ["promotion-months", "1"], ["promotion-months", "7.5"],
     ["promotion-months", "7 months"], ["turnover-cap", "15000"], ["turnover-cap", "100000"], ["turnover-cap", "0"], ["turnover-cap", "2000000"], ["turnover-cap", "<b>"]]) {
     assert.throws(() => WhatIf.run(id, value), /does not take/, `${id}/${value}`);
   }
@@ -117,7 +128,10 @@ test("only the values an experiment states are taken", () => {
 test("an experiment stops when the published text no longer says what it changes", () => {
   const firm = structuredClone(SourcePack.FIRMS.lindengrove);
   WhatIf.doc(firm, "tax-information").text = "Something else.";
-  assert.throws(() => WhatIf.EXPERIMENTS.find((item) => item.id === "who-executes").apply(firm, "abroad"), /no longer says/);
+  assert.throws(() => WhatIf.EXPERIMENTS.find((item) => item.id === "who-intermediary").apply(firm, "abroad"), /no longer says/);
+  const again = structuredClone(SourcePack.FIRMS.lindengrove);
+  WhatIf.doc(again, "tax-information").text = "Something else.";
+  assert.throws(() => WhatIf.EXPERIMENTS.find((item) => item.id === "who-intermediary").apply(again, "routed"), /no longer says/);
   const promo = structuredClone(SourcePack.FIRMS.brightwater);
   WhatIf.doc(promo, "promotion-terms").text = "No length stated.";
   assert.throws(() => WhatIf.EXPERIMENTS.find((item) => item.id === "promotion-months").apply(promo, "6"), /does not state/);
@@ -129,6 +143,14 @@ test("the stake uses the rates of the rules, and each rule as evidence links the
   assert.deepEqual(WhatIf.stake(), { gain: "EUR 30,000", withheld: "EUR 900", declared: "EUR 4,800" });
   for (const rule of Rules.LIST) {
     const evidence = Rules.evidence(rule.id);
+    if (rule.url) {
+      // A rule outside the Fiscal Code links its own text and says where it was checked.
+      assert.equal(evidence.url, rule.url);
+      assert.match(evidence.url, /^https:\/\/asfromania\.ro\//);
+      assert.equal(evidence.link, "open the text published by ASF");
+      assert.match(evidence.source, /whether it was amended since was not checked/);
+      continue;
+    }
     assert.equal(evidence.url, "https://legislatie.just.ro/Public/DetaliiDocument/171282");
     assert.equal(evidence.link, "open the official consolidated text");
     assert.ok(Rules.SOURCE.endsWith(evidence.url.replace("https://", "")));
@@ -136,12 +158,15 @@ test("the stake uses the rates of the rules, and each rule as evidence links the
 });
 
 test("the note under a changed status says only what the changed copy shows", () => {
-  const experiment = WhatIf.EXPERIMENTS.find((item) => item.id === "who-executes");
-  const changed = WhatIf.run("who-executes", "abroad");
+  const experiment = WhatIf.EXPERIMENTS.find((item) => item.id === "who-intermediary");
+  const changed = WhatIf.run("who-intermediary", "abroad");
   assert.equal(changed.result.status, "contradicted");
   assert.match(experiment.note(changed), /^Contradicted, rather than not supported/);
   assert.ok(changed.changes.some((change) => /does not calculate or withhold Romanian tax/.test(change.after)), "the copy's tax information denies the withholding");
-  assert.equal(experiment.note(WhatIf.run("who-executes")), "", "no note on the entry as published");
+  const routed = WhatIf.run("who-intermediary", "routed");
+  assert.match(experiment.note(routed), /^Still verified: who executes the orders changed, who the client's intermediary is did not\./);
+  assert.ok(routed.changes.some((change) => /calculates, withholds and pays the tax/.test(change.after)), "the copy's tax information still states the withholding");
+  assert.equal(experiment.note(WhatIf.run("who-intermediary")), "", "no note on the entry as published");
   // The cap experiment's lead promises a constant status for any typed cap and a change only on removal.
   const cap = WhatIf.EXPERIMENTS.find((item) => item.id === "turnover-cap");
   assert.match(cap.lead, /the claim stays contradicted/);

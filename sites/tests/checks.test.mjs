@@ -70,7 +70,9 @@ test("unknown topics and institutions are reported, not guessed", () => {
 test("every rule names its article, start date and a checked status", () => {
   for (const rule of Rules.LIST) {
     assert.match(rule.article, /^art\. /);
-    assert.match(rule.valid_from, /^\d{4}-\d{2}-\d{2}$/);
+    // A rule of the Fiscal Code carries its start date; one from another act names its own address and the year it was issued.
+    assert.match(rule.valid_from, rule.url ? /^\d{4}$/ : /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(Boolean(rule.url), Boolean(rule.checked && rule.where && rule.caveat && rule.link));
     assert.equal(rule.status, "V");
   }
 });
@@ -401,6 +403,8 @@ test("a published claim's status is worked out from the sources, not stored: cha
   const brightwater = copy("brightwater");
   assert.equal(status(brightwater, /^Because we have a Romanian branch/), "contradicted");
   brightwater.register.facts.romanian_structure_executes_orders = true;
+  assert.equal(status(brightwater, /^Because we have a Romanian branch/), "contradicted", "who executes the orders does not decide the withholding");
+  brightwater.register.facts.romanian_structure_is_client_intermediary = true;
   brightwater.documents = brightwater.documents.filter((doc) => !/does not calculate or withhold|does not receive, transmit or execute/.test(doc.text));
   assert.equal(status(brightwater, /^Because we have a Romanian branch/), "verified");
   assert.equal(status(brightwater, /^Move a portfolio/), "verified");
@@ -535,4 +539,33 @@ test("odd direct input: nothing an agent sends is echoed beside a status, and ev
   const started = Date.now();
   assert.equal(Crosscheck.verifySent({ institution: "lindengrove", claims: [{ topic: "other", text: "3% on holdings ".repeat(20000) }] }).results[0].status, "not_checked");
   assert.ok(Date.now() - started < 1000);
+});
+
+test("withholding turns on whose intermediary the client is, not on who executes the orders", () => {
+  // A Romanian bank that only receives and transmits orders, with a broker abroad that
+  // executes them, and that says it withholds the tax (the model a real Romanian bank
+  // publishes; nothing here is that bank's data).
+  const bank = structuredClone(SourcePack.FIRMS.lindengrove);
+  const tax = bank.published_claims.find((claim) => claim.topic === "tax_withholding_at_source");
+  bank.register.entry = "Credit institution authorised in Romania, registered for the reception and transmission of orders.";
+  bank.register.facts.romanian_structure_executes_orders = false;
+  bank.documents.find((doc) => doc.id === "tax-information").text = "The bank receives your orders and passes them to a broker outside Romania, which executes them. The bank calculates, withholds and pays the tax on each capital gain.";
+  assert.equal(bank.register.facts.romanian_structure_is_client_intermediary, true);
+  assert.equal(Crosscheck.evaluate(bank, tax).status, "verified", "passing the orders on for execution does not end the withholding");
+  // The fact about execution still decides claims about who executes.
+  assert.equal(Crosscheck.evaluate(bank, { text: "Our Bucharest branch executes your orders.", topic: "romanian_presence" }).status, "contradicted");
+  // The same bank, when the client's contract and account are with a company abroad.
+  bank.register.facts.romanian_structure_is_client_intermediary = false;
+  assert.equal(Crosscheck.evaluate(bank, tax).status, "unsupported");
+  // The three published tax claims keep their statuses.
+  const published = Object.fromEntries(Crosscheck.checkPublishedOffers().map((one) => [one.institution, one.results.find((item) => item.topic === "tax_withholding_at_source").status]));
+  assert.deepEqual(published, { brightwater: "contradicted", lindengrove: "verified", tarnwick: "verified" });
+  // Each institution's entry states the fact in words, beside the data.
+  assert.match(SourcePack.FIRMS.brightwater.documents.map((doc) => doc.text).join(" "), /Client accounts are opened, held and serviced by Brightwater Markets Ltd in Limassol/);
+  assert.equal(SourcePack.FIRMS.brightwater.register.facts.romanian_structure_is_client_intermediary, false);
+  assert.match(SourcePack.FIRMS.lindengrove.documents.map((doc) => doc.text).join(" "), /is the intermediary that executes your transactions/);
+  assert.match(SourcePack.FIRMS.tarnwick.documents.map((doc) => doc.text).join(" "), /which has intermediary status in Romania/);
+  for (const firm of Object.values(SourcePack.FIRMS)) {
+    assert.equal(typeof firm.register.facts.romanian_structure_is_client_intermediary, "boolean");
+  }
 });

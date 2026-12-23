@@ -34,6 +34,7 @@ test("an offer with a sentence added gets no status at all", () => {
 });
 
 test("the page says the statuses it opens with are examples from the demo", () => {
-  assert.match(PAGE, /Examples from the demo, worked out by the same code when this page opened\./);
+  assert.match(PAGE, /The altered offer is an example from the demo, worked out by the same code when this page opened\./);
+  assert.match(PAGE, /An institution's card shows a status only after a check: when your agent has asked, or when you run the same checks without the agents\./);
   assert.match(readFileSync(new URL("../crosscheck/js/hero.js", import.meta.url), "utf8"), /"Example from the demo"/);
 });

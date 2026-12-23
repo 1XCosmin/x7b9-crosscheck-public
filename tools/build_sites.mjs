@@ -399,6 +399,7 @@ How to work:
             romanian_presence: institution.register.romanian_presence,
             tax_resident: institution.register.tax_resident,
             romanian_structure_executes_orders: institution.register.romanian_structure_executes_orders,
+            romanian_structure_is_client_intermediary: institution.register.romanian_structure_is_client_intermediary,
           },
         },
         fees: institution.fees,

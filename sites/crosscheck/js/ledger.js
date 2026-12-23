@@ -82,9 +82,8 @@ export class Ledger {
       return;
     }
     if (result.summary) {
-      Ledger.showSummary(result.summary);
+      Ledger.showSummary(result.summary, "The summary code wrote for the chat", true);
       Ledger.tally(result.institutions);
-      Ledger.reveal();
     }
     Ledger.announce(result);
     for (const one of result.institutions) {
@@ -100,6 +99,9 @@ export class Ledger {
         : "Its offer did not arrive in this check (declined, no answer or an error), so nothing was checked.";
       Ledger.notice(id, SourcePack.FIRMS[id]?.name || id, why);
     }
+    // The cards are in place: the result rows are built from them, then brought into view.
+    document.dispatchEvent(new CustomEvent("crosscheck:ledger-drawn", { detail: result }));
+    Ledger.reveal();
   }
 
   /**
@@ -151,16 +153,26 @@ export class Ledger {
   }
 
   /**
-   * The summary code wrote for the run, shown on the page as the authoritative answer.
+   * The text code wrote for the run. A notice that nothing is shown stays open above the
+   * rows; the summary of a run that has rows is folded under them, since the rows say it.
+   *
+   * :param text: The text, one paragraph per line.
+   * :param heading: Its heading.
+   * :param folded: True to fold it under the rows.
    */
-  static showSummary(text, heading = "Result of this check (written by code)") {
-    const box = Ledger.element("div", "run-summary");
+  static showSummary(text, heading = "Result of this check (written by code)", folded = false) {
+    const box = Ledger.element(folded ? "details" : "div", "run-summary");
     box.id = "ledger-summary";
-    box.append(Ledger.element("h3", "", heading));
+    box.append(Ledger.element(folded ? "summary" : "h3", "", heading));
     for (const line of text.split("\n")) {
       box.append(Ledger.element("p", "", line));
     }
-    document.querySelector("#ledger-cards").before(box);
+    const cards = document.querySelector("#ledger-cards");
+    if (folded) {
+      cards.after(box);
+    } else {
+      cards.before(box);
+    }
   }
 
   /**
@@ -176,9 +188,9 @@ export class Ledger {
   }
 
   /**
-   * One line above the summary with the count of each status across the institutions checked
-   * in this run, contradictions first. It only adds up the counts code already set. Under it, a line
-   * leads to the experiments, which would otherwise sit below every claim of the run.
+   * One line above the rows with the plan the run was checked for and the count of each
+   * status across the institutions checked, contradictions first. It only adds up the counts
+   * code already set. Under the rows, a line leads to the experiments.
    */
   static tally(institutions) {
     const totals = {};
@@ -190,7 +202,7 @@ export class Ledger {
     const order = ["contradicted", "unsupported", "individual_term", "not_checked", "verified"];
     const line = Ledger.element("p", "tally");
     line.id = "ledger-tally";
-    line.append(Ledger.element("span", "tally-label", "Across the offers checked:"), " ");
+    line.append(Ledger.element("span", "tally-label", `Checked for your plan, an ETF portfolio of ${eur(Plan.amount)}:`), " ");
     for (const status of order) {
       if (totals[status]) {
         line.append(Ledger.badge(status, `${totals[status]} ${Ledger.LABELS[status].toLowerCase()}`), " ");
@@ -200,14 +212,10 @@ export class Ledger {
     pointer.id = "ledger-pointer";
     const link = Ledger.element("a", "", "Change a source and watch the verdict");
     link.href = "#whatif";
-    const yours = Ledger.element("a", "", "Put in your own numbers");
-    yours.href = "#yours";
-    pointer.append(link, ". What would they mean for a gain of your own? ", yours, ".");
-    const plan = Ledger.element("p", "ledger-plan");
-    plan.id = "ledger-plan";
-    plan.append(Ledger.element("strong", "", `Checked for your plan: an ETF portfolio of ${eur(Plan.amount)}. `),
-      "A status says whether the sources back a claim. Where a claim depends on the size of the portfolio, a second line says whether it fits the size of yours.");
-    document.querySelector("#ledger-summary")?.before(plan, line, pointer);
+    pointer.append(link, ".");
+    const cards = document.querySelector("#ledger-cards");
+    cards.before(line);
+    cards.after(pointer);
   }
 
   /**
@@ -288,7 +296,9 @@ export class Ledger {
     for (const rule of Rules.LIST) {
       const item = document.createElement("li");
       item.append(Ledger.element("strong", "", `${rule.article}: `), rule.summary, " ");
-      item.append(Ledger.element("span", "rule-meta", `In force from ${rule.valid_from}. Checked on the official consolidated text ${Rules.CHECKED} (${rule.status}).`));
+      item.append(Ledger.element("span", "rule-meta", rule.url
+        ? `Issued ${rule.valid_from}. Checked on ${rule.where}, ${rule.checked} (${rule.status}); ${rule.caveat}.`
+        : `In force from ${rule.valid_from}. Checked on the official consolidated text ${Rules.CHECKED} (${rule.status}).`));
       list.append(item);
     }
     const act = document.querySelector("#rules-act");
@@ -298,12 +308,12 @@ export class Ledger {
   }
 
   /**
-   * On a narrow screen the ledger sits below the chat, so a result that arrives during a
-   * turn would stay off screen: bring the ledger into view when it is not visible.
+   * The ledger sits below the chat, so a result that arrives during a turn would stay off
+   * screen: bring the ledger into view when it is not visible.
    */
   static reveal() {
     const ledger = document.querySelector("#ledger");
-    if (!ledger || !window.matchMedia("(max-width: 820px)").matches) {
+    if (!ledger) {
       return;
     }
     const top = ledger.getBoundingClientRect().top;

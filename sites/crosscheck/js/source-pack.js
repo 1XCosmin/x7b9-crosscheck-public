@@ -20,7 +20,8 @@ export class SourcePack {
         "facts": {
           "romanian_presence": "branch",
           "tax_resident": false,
-          "romanian_structure_executes_orders": false
+          "romanian_structure_executes_orders": false,
+          "romanian_structure_is_client_intermediary": false
         }
       },
       "fees": {
@@ -123,7 +124,8 @@ export class SourcePack {
         "facts": {
           "romanian_presence": "resident",
           "tax_resident": true,
-          "romanian_structure_executes_orders": true
+          "romanian_structure_executes_orders": true,
+          "romanian_structure_is_client_intermediary": true
         }
       },
       "fees": {
@@ -244,7 +246,8 @@ export class SourcePack {
         "facts": {
           "romanian_presence": "branch",
           "tax_resident": false,
-          "romanian_structure_executes_orders": true
+          "romanian_structure_executes_orders": true,
+          "romanian_structure_is_client_intermediary": true
         }
       },
       "fees": {

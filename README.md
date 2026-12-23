@@ -22,10 +22,30 @@ The size of the plan reaches each institution's agent as private data (`sly_data
 from the text the models read, and code its site publishes picks the offer it publishes for
 that size, whatever the request text says. Beside each status, which says whether the
 sources back a claim, the ledger says whether a claim that depends on the size of the
-portfolio fits a plan of that size. A section named
-"Your own numbers" works out the income tax on a gain the visitor types under each regime,
-at the rates in force from 2026, by the status of each institution's claim, and lists
-questions for the visitor's own broker.
+portfolio fits a plan of that size.
+
+After a check the page leads with the result: one row per institution with its most
+serious finding, whether its offer fits the plan, a custody fee its fee schedule lists and
+its offer leaves out, and the income tax on a gain the visitor types ("Your own numbers"),
+at the rates in force from 2026, by the status of that institution's claim about
+withholding. Every claim and its evidence opens under the row.
+
+Whether the tax is withheld at source turns on whose intermediary the client is, not on
+who executes the orders. The demo reads Fiscal Code art. 96^1(1) with art. 11 of the
+ASF and Ministry of Finance Norms 1/6218/2023, and with their art. 9(7) for
+exchange-traded funds: the intermediary is the one the client's transactions are made
+through, authorised for the service and in a direct contract with the client, whether it
+executes the orders itself or passes them on for execution. The article does not define
+the phrase it uses, and a web search on 23 December 2026 found no official position on a
+bank that passes orders to a broker abroad, so this is the demo's reading, and the page
+says so.
+
+A section named "For your own broker" asks two things a visitor can tick: which company
+provides the investment service, and what its documents say about the tax. The same check
+then says whether the condition for withholding is met on those answers. It checks nothing
+about a real broker, takes no name and shows no ledger status, and it gives a single tax
+figure only when both questions are answered and the company and its documents say the
+same thing. The same section prints questions to put to the broker in writing.
 
 Without a key, a scripted demo agent answers instead of a language model: it asks the
 three institutions with a request that is fixed apart from the size of the plan, then
@@ -68,7 +88,9 @@ Work in progress for the Open Agentic Web Challenge.
   opens, and marked as examples from the demo; its main button sends the demo question.
 - `sites/crosscheck/js/whatif.js`: the page's "Change a source, watch the verdict"
   section. A visitor changes a fact the checks read and the lines that state it, on a copy
-  kept in that section only, and `evaluate` checks the same published claim again. It also
+  kept in that section only, and `evaluate` checks the same published claim again. In the
+  first experiment a bank that passes its clients' orders to a broker abroad keeps its
+  verified claim, and one the client has no contract with loses it. It also
   shows what a withholding claim is worth in income tax on one example gain.
 - `sites/crosscheck/js/plan.js`, `js/plan-control.js`, `site-actions-all.js` and
   `sites/offer-for.mjs`: the visitor's plan. The size is fixed when a message is sent.
@@ -78,8 +100,15 @@ Work in progress for the Open Agentic Web Challenge.
   Setting the size changes data only: which published offer Crosscheck's copy holds for
   it. `plan.js` also works out, from fields kept beside the text, whether a claim fits the
   size of the plan; that line is not a status.
-- `sites/crosscheck/js/stake.js`: "Your own numbers". The rates are data in `rules.js`.
-  Nothing typed there is treated as a claim.
+- `sites/crosscheck/js/stake.js`: "Your own numbers" and the slip of questions for the
+  visitor's own broker. The rates are data in `rules.js`. Nothing typed there is treated
+  as a claim.
+- `sites/crosscheck/js/result.js`: the result rows. A row reads what the ledger's code,
+  the plan, the visitor's gain and the fee schedule already say, and sets no status.
+- `sites/crosscheck/js/own.js`: "For your own broker". The visitor's two answers are given
+  to `evaluate` in place of an institution's sources; a missing answer leaves the outcome
+  open, documents that say nothing confirm neither figure, and answers that point
+  different ways are said, not resolved.
 - `kit/keyless-demo-router/`: the scripted agent as a one-file kit other agent sites can
   reuse, with a script per site, a local server and its own README.
 - `sites/crosscheck/_worker.js`: the scripted demo agent, served by the Crosscheck site as
@@ -90,8 +119,10 @@ Work in progress for the Open Agentic Web Challenge.
   institutions, each with its own sales agent instructed to answer from its published offer.
 - `sites/institutions.mjs`: the fictional institutions' data, from which
   `tools/build_sites.mjs` writes their sites and Crosscheck's dated source pack.
-- `sites/crosscheck/js/rules.js`: the tax articles shown as evidence, each with its start
-  date and check status, quoted from the consolidated Romanian Fiscal Code. The rates and
+- `sites/crosscheck/js/rules.js`: the tax rules shown as evidence, each with its start
+  date and check status, quoted from the consolidated Romanian Fiscal Code, and three
+  paragraphs of the ASF and Ministry of Finance Norms 1/6218/2023, summarised from the text
+  ASF publishes, with the words of art. 11(1) quoted. The rates and
   holding periods they set are compared in `crosscheck.js`; `stake.js` reads the rates
   for its sums from this file.
 
@@ -114,6 +145,8 @@ node --test sites/tests/hero.test.mjs
 node --test sites/tests/whatif.test.mjs
 node --test sites/tests/plan.test.mjs
 node --test sites/tests/stake.test.mjs
+node --test sites/tests/result.test.mjs
+node --test sites/tests/own.test.mjs
 node --test sites/tests/kit.test.mjs
 AGENTIC_WEB=<agentic-web> node --test sites/tests/interop.test.mjs
 ```

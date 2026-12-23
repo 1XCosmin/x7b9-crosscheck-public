@@ -78,9 +78,17 @@ test("the questions rest on articles the rules hold, and the section judges noth
   }
   assert.equal(Stake.questions().filter((question) => question.basis === "").length, 1, "only the request for a written answer rests on no article");
   assert.doesNotMatch(source0, /If the answer to any/, "no answer alone proves that the tax is not withheld");
-  // The slip asks what the rule asks: the entity that carries out the transactions must itself qualify.
-  assert.match(Rules.get("withholding-who").summary, /A branch that does not carry them out does not qualify/);
-  assert.match(source0, /A Romanian branch that does not carry out the transactions does not qualify/);
+  // The slip asks what the rule asks: the intermediary the client's contract is with must itself qualify, whoever executes the orders.
+  assert.match(Rules.get("withholding-who").summary, /As this demo reads the rule, that is the intermediary the client's transactions are made through: authorised for the service and in a direct contract with the client, whether it executes the orders itself or passes them on for execution\./, "the reading is marked as the demo's, since the article does not say it in those words");
+  assert.match(Rules.get("intermediary-contract").quote, /autorizat să ofere serviciul și are relația contractuală directă cu investitorul contribuabil, pentru titlurile de valoare, altele decât titlurile de participare$/);
+  assert.match(Rules.get("intermediary-contract").summary, /^For securities other than fund units, /, "the summary carries the article's own limit");
+  assert.match(Rules.get("intermediary-contract").summary, /art\. 9 alin\. \(7\) says the rules set for transferable securities also apply to exchange-traded funds/);
+  assert.match(Rules.get("intermediary-contract").summary, /its author found, in a web search on 23 December 2026, no official position on a bank that passes orders to a broker abroad for execution/);
+  assert.match(source0, /It may pass your orders to another broker for execution\. A bank, branch or office/);
+  assert.doesNotMatch(source0, /another company may hold your securities\. A bank/, "the reading says nothing about who holds the securities");
+  assert.match(source0, /A bank, branch or office in Romania does not qualify when the investment service is provided by a company abroad, even one of the same brand\./);
+  assert.match(Stake.questions()[0].ask, /^Which company provides my investment service and takes my orders/);
+  assert.doesNotMatch(Stake.questions().map((question) => question.ask).join(" "), /carries out my transactions/, "no question makes the execution of orders the test");
   assert.doesNotMatch(source0, /institutions above/, "the printed slip refers to nothing that is not on it");
   const source = readFileSync(new URL("../crosscheck/js/stake.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /crosscheck\.js|Crosscheck\.|Reader\./, "the section calls no check");

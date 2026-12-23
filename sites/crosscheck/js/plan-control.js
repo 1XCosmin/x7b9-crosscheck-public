@@ -17,8 +17,9 @@ export class PlanControl {
       return;
     }
     const ok = Plan.accepts(input.value);
+    // Nothing to say while the field shows the plan in force.
     hint.textContent = ok
-      ? `The next check is for a portfolio of ${eur(Plan.pending())}.`
+      ? (Plan.pending() === Plan.amount ? "" : `The next check is for a portfolio of ${eur(Plan.pending())}.`)
       : `Type a whole number of euros, from ${Plan.LIMITS.min.toLocaleString("en")} to ${Plan.LIMITS.max.toLocaleString("en")}. Until then the next check uses ${eur(Plan.pending())}.`;
     hint.classList.toggle("whatif-refused", !ok);
   }

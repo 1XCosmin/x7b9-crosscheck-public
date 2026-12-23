@@ -1,7 +1,8 @@
-// The first screen: one claim with its verdict and what it is worth, and what the agents
-// add. Everything with a status here is worked out when the page opens, by the same code as
-// the ledger, and is marked as an example from the demo: the visitor has not asked for
-// anything yet. The main button sends the visitor's agent to ask.
+// The first screen: one claim with its verdict and what it is worth, the size of the plan,
+// and what the agents add. The opening claim and the altered offer are worked out when the
+// page opens, by the same code as the ledger, and are marked as examples from the demo.
+// The institutions' cards show no status until the visitor's agent has asked. The main
+// button sends the visitor's agent to ask.
 import { Crosscheck } from "./crosscheck.js";
 import { Plan } from "./plan.js";
 import { eur } from "./offer-for.js";
@@ -101,16 +102,30 @@ export class Hero {
     );
   }
 
-  static drawOffers(row) {
-    const { offers, altered } = Hero.offers();
-    const cards = offers.map((offer) => {
+  /**
+   * The cards under the first screen: one per institution, and one for an altered offer.
+   * Before the visitor's agent has asked, an institution's card says so and shows no
+   * status; after a run it shows the counts the ledger's code set in that run. The altered
+   * offer is an example, worked out when the page opens.
+   *
+   * :param row: The element that holds the cards.
+   * :param run: The run the ledger shows, or null when nothing has been checked.
+   */
+  static drawOffers(row, run = null) {
+    const { altered } = Hero.offers();
+    const cards = SourcePack.ids().map((id) => {
       const card = Ledger.element("article", "adds-card");
-      card.append(Ledger.element("h3", "", offer.name), Ledger.element("p", "", "Asked only if you agree. Its own site sends the offer."));
+      card.append(Ledger.element("h3", "", SourcePack.FIRMS[id].short), Ledger.element("p", "", "Asked only if you agree. Its own site sends the offer."));
       const badges = Ledger.element("p", "adds-badges");
-      for (const status of ["contradicted", "unsupported", "individual_term", "not_checked", "verified"]) {
-        if (offer.counts[status]) {
-          badges.append(Ledger.badge(status, `${offer.counts[status]} ${Ledger.LABELS[status].toLowerCase()}`), " ");
+      const one = run?.institutions?.find((item) => item.institution === id);
+      if (one?.ok) {
+        for (const status of ["contradicted", "unsupported", "individual_term", "not_checked", "verified"]) {
+          if (one.counts[status]) {
+            badges.append(Ledger.badge(status, `${one.counts[status]} ${Ledger.LABELS[status].toLowerCase()}`), " ");
+          }
         }
+      } else {
+        badges.append(Ledger.element("span", "adds-wait", run ? "No offer checked in this run" : "Not asked yet"));
       }
       card.append(badges);
       return card;
@@ -126,9 +141,34 @@ export class Hero {
     row.replaceChildren(...cards);
   }
 
+  /**
+   * Bring a consent card into view when it appears below the visible part of the page, so
+   * its buttons are not missed on a small screen.
+   */
+  static watchConsent() {
+    const app = document.querySelector("#agent-app");
+    if (!app || typeof MutationObserver === "undefined") {
+      return;
+    }
+    new MutationObserver(() => {
+      const button = [...app.querySelectorAll("button")].find((item) => item.textContent.trim() === "Allow" && !item.disabled && !item.dataset.seen);
+      if (!button) {
+        return;
+      }
+      button.dataset.seen = "1";
+      const box = button.getBoundingClientRect();
+      if (box.bottom > window.innerHeight || box.top < 0) {
+        button.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }).observe(app, { childList: true, subtree: true });
+  }
+
   static start() {
     Hero.drawExample(document.querySelector("#example"));
-    Hero.drawOffers(document.querySelector("#adds-cards"));
+    const cards = document.querySelector("#adds-cards");
+    Hero.drawOffers(cards);
+    document.addEventListener("crosscheck:ledger", (event) => Hero.drawOffers(cards, event.detail));
     document.querySelector("#ask-agent").addEventListener("click", Hero.ask);
+    Hero.watchConsent();
   }
 }

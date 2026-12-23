@@ -36,6 +36,7 @@ export class Institutions {
         romanian_presence: "branch",
         tax_resident: false,
         romanian_structure_executes_orders: false,
+        romanian_structure_is_client_intermediary: false,
       },
       fees: {
         commission: { standard_pct: 0.10, minimum_eur: 2, text: "0.10% per order, minimum EUR 2" },
@@ -88,6 +89,7 @@ export class Institutions {
         romanian_presence: "resident",
         tax_resident: true,
         romanian_structure_executes_orders: true,
+        romanian_structure_is_client_intermediary: true,
       },
       fees: {
         commission: {
@@ -162,6 +164,7 @@ export class Institutions {
         romanian_presence: "branch",
         tax_resident: false,
         romanian_structure_executes_orders: true,
+        romanian_structure_is_client_intermediary: true,
       },
       fees: {
         commission: { standard_pct: 0, minimum_eur: 0, text: "0% on stocks and ETFs up to EUR 100,000 monthly turnover; above that 0.20%, minimum EUR 10" },

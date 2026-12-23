@@ -1,6 +1,7 @@
 // Romanian tax rules Crosscheck applies, kept as data: each rule says what it holds, from
 // when, which act and article it comes from, how it was checked and where. Quotes are from
-// the consolidated Fiscal Code (Law 227/2015) on the official Legislative Portal. This is a
+// the consolidated Fiscal Code (Law 227/2015) on the official Legislative Portal, except a
+// rule that names its own address (the ASF and Ministry of Finance Norms). This is a
 // demo aid, not tax advice.
 
 /**
@@ -18,12 +19,26 @@ export class Rules {
   static LIST = [
     {
       id: "withholding-who",
-      summary: "Tax on capital gains is withheld at source only by an intermediary that is resident in Romania, or a non-resident with a permanent establishment in Romania that has intermediary status, and that carries out the client's transactions. A branch that does not carry them out does not qualify.",
+      summary: "Tax on capital gains is withheld at source only by an intermediary that is resident in Romania, or a non-resident with a permanent establishment in Romania that has intermediary status, and that carries out the client's transactions. As this demo reads the rule, that is the intermediary the client's transactions are made through: authorised for the service and in a direct contract with the client, whether it executes the orders itself or passes them on for execution. A branch the client's transactions do not pass through does not qualify.",
       quote: "rezidenți fiscali români sau nerezidenți care au în România un sediu permanent ce are calitatea de intermediar, după caz, care efectuează transferurile/operațiunile prevăzute la art. 94 și 95",
       act: "Codul fiscal",
       article: "art. 96^1 alin. (1)",
       valid_from: "2023-01-01",
       status: "V",
+    },
+    {
+      id: "intermediary-contract",
+      summary: "For securities other than fund units, the duty to calculate the gain or loss lies with the fund manager or with the intermediary that is authorised to offer the service and has the direct contractual relationship with the investor (alin. (1)). Intermediaries calculate, withhold and pay the tax on gains from transactions in securities under Fiscal Code art. 97 (alin. (5)), and art. 9 alin. (7) says the rules set for transferable securities also apply to exchange-traded funds, which is what the demo relies on for an ETF portfolio. The demo reads \"carries out the client's transactions\" in art. 96^1 with these paragraphs: the article does not define the phrase, and its author found, in a web search on 23 December 2026, no official position on a bank that passes orders to a broker abroad for execution.",
+      quote: "intermediarului care este autorizat să ofere serviciul și are relația contractuală directă cu investitorul contribuabil, pentru titlurile de valoare, altele decât titlurile de participare",
+      act: "Norms on determining, withholding and paying the tax on capital gains (Instruction of ASF and the Ministry of Finance)",
+      article: "art. 11 alin. (1) and (5) and art. 9 alin. (7) of Norms 1/6218/2023",
+      valid_from: "2023",
+      status: "V",
+      checked: "2026-12-23",
+      where: "the text published by ASF",
+      caveat: "whether it was amended since was not checked",
+      url: "https://asfromania.ro/uploads/articole/attachments/63ef77796a71d998419522.pdf",
+      link: "open the text published by ASF",
     },
     {
       id: "withholding-rates",
@@ -85,17 +100,20 @@ export class Rules {
    *
    * :param id: The rule id.
    * :return: {source, captured, quote, summary, url, link}; url is the consolidated act
-   *     on the official Legislative Portal, which has no address for a single article.
+   *     on the official Legislative Portal, which has no address for a single article, or
+   *     the rule's own address when it is not an article of the Fiscal Code.
    */
   static evidence(id) {
     const rule = Rules.get(id);
     return {
-      source: `${rule.act}, ${rule.article} (in force from ${rule.valid_from}; checked on the official text ${Rules.CHECKED})`,
-      captured: Rules.CHECKED,
+      source: rule.url
+        ? `${rule.act}, ${rule.article} (issued ${rule.valid_from}; checked on ${rule.where}, ${rule.checked}; ${rule.caveat})`
+        : `${rule.act}, ${rule.article} (in force from ${rule.valid_from}; checked on the official text ${Rules.CHECKED})`,
+      captured: rule.checked || Rules.CHECKED,
       quote: rule.quote,
       summary: rule.summary,
-      url: Rules.URL,
-      link: "open the official consolidated text",
+      url: rule.url || Rules.URL,
+      link: rule.link || "open the official consolidated text",
     };
   }
 }

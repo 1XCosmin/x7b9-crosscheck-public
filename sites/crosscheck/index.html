@@ -19,6 +19,11 @@
       </div>
       <div id="example" class="example"></div>
       <div class="hero-actions">
+        <div id="plan-control" class="plan-control">
+          <label for="plan-amount">Your plan: move an ETF portfolio of EUR</label>
+          <input id="plan-amount" type="number" inputmode="numeric" step="1" value="300000">
+          <p id="plan-say" class="plan-say" role="status"></p>
+        </div>
         <button id="ask-agent" type="button">Send your agent to ask</button>
         <button id="check-published-top" class="check-published" type="button">See all 11 claims checked</button>
         <p>No key or sign-up. Without a key, a scripted demo agent asks, not a language model.</p>
@@ -28,27 +33,17 @@
       <section class="adds" aria-labelledby="adds-heading">
         <h2 id="adds-heading">What your agent adds: each offer comes from the institution’s own site</h2>
         <div id="adds-cards"></div>
-        <p class="adds-note">Examples from the demo, worked out by the same code when this page opened.</p>
-      </section>
-      <section class="how" aria-labelledby="how-heading">
-        <h2 id="how-heading">How it works</h2>
-        <ol>
-          <li><strong>You state your plan.</strong> <span id="plan"></span></li>
-          <li><strong>Your agent is instructed to ask each institution's agent</strong>, on its own website. Each request goes out only after you agree on a consent card, or choose to always allow that site.</li>
-          <li><strong>Crosscheck checks each offer in code.</strong> An offer made only of claims of the institution's published offer is split into those claims, and each is checked against dated copies of the institution's own documents, the demo register and the tax law. A language model never decides whether a claim holds.</li>
-          <li><strong>What is not checked.</strong> Crosscheck gives a status only to the claims of each institution's published offer, word for word as in its dated copy. An offer that contains any other wording gets no status at all. The page gives no status to a claim you type, and the assistant is instructed not to judge one. The plan is an ETF portfolio of the size you set below, EUR 300,000 unless you change it, with sources captured on the date shown in the ledger.</li>
-        </ol>
+        <p class="adds-note">An institution's card shows a status only after a check: when your agent has asked, or when you run the same checks without the agents. The altered offer is an example from the demo, worked out by the same code when this page opened.</p>
       </section>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask for offers, then check them</h2>
-        <div id="plan-control" class="plan-control">
-          <label for="plan-amount"><strong>Your plan:</strong> move an ETF portfolio of EUR</label>
-          <input id="plan-amount" type="number" inputmode="numeric" step="1" value="300000">
-          <p id="plan-say" class="plan-say" role="status"></p>
-          <p class="plan-hint">When your agent asks, the size is handed to each institution's agent as private data, apart from the text the models read, and code that institution's site publishes picks the offer for that size, in your browser. The ledger then says whether the sources back each claim and, for a claim that depends on the size of the portfolio, whether it fits the size of yours. Two institutions set terms at EUR 250,000: try 249,999, 250,000 and 250,001.</p>
-        </div>
-        <p><strong>Without a key, a scripted demo agent answers here, not a language model.</strong> Send any message: it asks the three institutions for their offer on the plan above, with a request that is fixed apart from the size of the plan, then repeats what code wrote. To talk to a real model, connect Otari or OpenRouter, or paste your own key, in the settings below, and try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
-        <p class="assistant-note">Without a key, your messages go to this site's scripted agent, which does not use what they say. With a key, your messages and this page's data go to the LLM provider you choose. Each institution's agent gets only the request shown on its consent card and, as private data, the size of your plan; it runs in your browser, from files its site publishes. Without a key, the institution's server is asked only for those files.</p>
+        <p class="assistant-lead"><strong>Without a key, a scripted demo agent answers here, not a language model.</strong> Send any message: it asks the three institutions for their offer on your plan, and each request waits for your consent.</p>
+        <details class="fold">
+          <summary>What is sent, and to whom</summary>
+          <p>The scripted agent's request is fixed apart from the size of the plan, and it repeats what code wrote. To talk to a real model, connect Otari or OpenRouter, or paste your own key, in the settings below, and try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
+          <p>Without a key, your messages go to this site's scripted agent, which does not use what they say. With a key, your messages and this page's data go to the LLM provider you choose. Each institution's agent gets only the request shown on its consent card and, as private data, the size of your plan; it runs in your browser, from files its site publishes. Without a key, the institution's server is asked only for those files.</p>
+          <p>When your agent asks, the size of your plan is handed to each institution's agent as private data, apart from the text the models read, and code that institution's site publishes picks the offer for that size, in your browser. Two institutions set terms at EUR 250,000: try 249,999, 250,000 and 250,001.</p>
+        </details>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -60,30 +55,55 @@
         </div>
       </section>
       <section id="ledger" aria-labelledby="ledger-heading">
-        <h2 id="ledger-heading">Claim ledger</h2>
-        <p class="ledger-intro">Only this ledger shows what code checked; the assistant's words in the chat are not a check. Each new message starts with an empty ledger. A message sent while the assistant is still working empties it too, and no offer results are shown for the rest of that turn: ask for the offers again when the assistant has finished.</p>
-        <p class="try-again">Or check the offers directly: <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks in your browser, without the agents.</p>
+        <h2 id="ledger-heading">Claim ledger: your result</h2>
+        <p class="ledger-intro">Only this ledger shows what code checked; the assistant's words in the chat are not a check. Open a row for every claim and its evidence.</p>
+        <div id="yours" class="yours">
+          <div id="yours-card"></div>
+        </div>
         <div id="ledger-cards"><p id="ledger-empty">No checks yet.</p></div>
+        <p class="try-again">Without the agents: <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks in your browser.</p>
+        <details class="fold">
+          <summary>When the ledger empties, and what the numbers are</summary>
+          <p>A status says whether the sources back a claim. Where a claim depends on the size of the portfolio, a second line says whether it fits the size of yours.</p>
+          <p>Each new message starts with an empty ledger. A message sent while the assistant is still working empties it too, and no offer results are shown for the rest of that turn: ask for the offers again when the assistant has finished.</p>
+          <p>The institutions here are fictional; the tax rules are the real ones, at the rates in force from 2026. Type a gain of your own: code works out the income tax under each regime and shows which regime each institution's checked claim would put you in. A number you type is not a claim, so nothing typed gets a status.</p>
+        </details>
       </section>
-      <section id="yours" class="whatif yours" aria-labelledby="yours-heading">
-        <h2 id="yours-heading">Your own numbers</h2>
-        <p class="ledger-intro">The institutions here are fictional; the tax rules are the real ones, at the rates in force from 2026. Type a gain of your own: code works out the income tax under each regime and shows which regime each institution's checked claim would put you in. A number you type is not a claim, so nothing typed gets a status.</p>
-        <div id="yours-card"></div>
+      <section id="broker" class="whatif yours" aria-labelledby="broker-heading">
+        <h2 id="broker-heading">For your own broker</h2>
+        <p class="ledger-intro">Nobody has checked your own broker here. Tick what you know about it, and code works out what the rule gives on your answers, for the gain you typed above. The same rules give you the questions to ask it.</p>
+        <div id="broker-facts"></div>
+        <div id="broker-slip"></div>
       </section>
       <section id="whatif" class="whatif" aria-labelledby="whatif-heading">
         <h2 id="whatif-heading">Change a source, watch the verdict</h2>
         <p class="ledger-intro">Code works out each status in your browser. Test it on three of the 11 claims: change a source on a copy kept in this section only, and the same code checks the same published claim again, in your browser. The ledger and the institutions' own pages do not change.</p>
         <div id="whatif-cards"></div>
       </section>
+      <section class="how" aria-labelledby="how-heading">
+        <details class="fold fold-section">
+          <summary><h2 id="how-heading">How it works, and what is not checked</h2></summary>
+          <ol>
+            <li><strong>You state your plan.</strong> <span id="plan"></span></li>
+            <li><strong>Your agent is instructed to ask each institution's agent</strong>, on its own website. Each request goes out only after you agree on a consent card, or choose to always allow that site.</li>
+            <li><strong>Crosscheck checks each offer in code.</strong> An offer made only of claims of the institution's published offer is split into those claims, and each is checked against dated copies of the institution's own documents, the demo register and the tax law. A language model never decides whether a claim holds.</li>
+            <li><strong>What is not checked.</strong> Crosscheck gives a status only to the claims of each institution's published offer, word for word as in its dated copy. An offer that contains any other wording gets no status at all. The page gives no status to a claim you type, and the assistant is instructed not to judge one. The plan is an ETF portfolio of the size you set at the top of the page, EUR 300,000 unless you change it, with sources captured on the date shown in the ledger.</li>
+          </ol>
+        </details>
+      </section>
       <section class="rules" aria-labelledby="rules-heading">
-        <h2 id="rules-heading">The rules Crosscheck applies</h2>
-        <ul id="rules"></ul>
-        <p class="rule-meta">Source: Romanian Fiscal Code (Law 227/2015), <a id="rules-act" href="https://legislatie.just.ro/Public/DetaliiDocument/171282" target="_blank" rel="noopener">consolidated text on the official Legislative Portal</a>. Each rule is shown with its article and the date it applies from; the rates and holding periods are compared in code.</p>
+        <details class="fold fold-section">
+          <summary><h2 id="rules-heading">The rules Crosscheck applies</h2></summary>
+          <ul id="rules"></ul>
+          <p class="rule-meta">Source: Romanian Fiscal Code (Law 227/2015), <a id="rules-act" href="https://legislatie.just.ro/Public/DetaliiDocument/171282" target="_blank" rel="noopener">consolidated text on the official Legislative Portal</a>. Each rule is shown with its article and the date it applies from; the rates and holding periods are compared in code.</p>
+        </details>
       </section>
       <section class="others" aria-labelledby="others-heading">
-        <h2 id="others-heading">For other agent sites</h2>
-        <p>Any agent site can call <code>verify_claims</code> through this site's action bridge before it passes an institution's claim on to its visitor. It gives a status only to a claim that repeats, word for word, a claim of that institution's published offer; any other wording comes back not checked. It is declared in <a href="bridge/bridge-actions.js">bridge/bridge-actions.js</a>.</p>
-        <p><strong>A keyless demo router you can reuse.</strong> A site that offers only a bring-your-own-key router cannot be tried by a visitor who has no API key. The logic of the scripted agent that answers such visitors here is published as a one-file kit with no dependencies: your script names the tools to call, their order and their fixed arguments. Nothing a visitor writes is copied into a tool call, a request that carries an <code>Authorization</code> header is refused, and every answer opens with your script's note, which is there to say the agent is scripted. It is in <a href="https://github.com/1XCosmin/x7b9-crosscheck-public/tree/main/kit/keyless-demo-router" target="_blank" rel="noopener"><code>kit/keyless-demo-router</code></a> in this site's repository, with tests that check it against this site's own agent.</p>
+        <details class="fold fold-section">
+          <summary><h2 id="others-heading">For other agent sites</h2></summary>
+          <p>Any agent site can call <code>verify_claims</code> through this site's action bridge before it passes an institution's claim on to its visitor. It gives a status only to a claim that repeats, word for word, a claim of that institution's published offer; any other wording comes back not checked. It is declared in <a href="bridge/bridge-actions.js">bridge/bridge-actions.js</a>.</p>
+          <p><strong>A keyless demo router you can reuse.</strong> A site that offers only a bring-your-own-key router cannot be tried by a visitor who has no API key. The logic of the scripted agent that answers such visitors here is published as a one-file kit with no dependencies: your script names the tools to call, their order and their fixed arguments. Nothing a visitor writes is copied into a tool call, a request that carries an <code>Authorization</code> header is refused, and every answer opens with your script's note, which is there to say the agent is scripted. It is in <a href="https://github.com/1XCosmin/x7b9-crosscheck-public/tree/main/kit/keyless-demo-router" target="_blank" rel="noopener"><code>kit/keyless-demo-router</code></a> in this site's repository, with tests that check it against this site's own agent.</p>
+        </details>
       </section>
     </main>
   </body>

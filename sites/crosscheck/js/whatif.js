@@ -31,28 +31,41 @@ export class WhatIf {
    */
   static EXPERIMENTS = [
     {
-      id: "who-executes",
+      id: "who-intermediary",
       institution: "lindengrove",
       topic: "tax_withholding_at_source",
-      title: "Who carries out the client's transactions?",
-      lead: "The tax is withheld by an intermediary that carries out the client's transactions and is resident in Romania or has a permanent establishment there with intermediary status (Fiscal Code art. 96^1(1), as this demo reads it). Brightwater's branch does not carry them out, so its tax claim is contradicted in the ledger; Lindengrove does, so its claim is verified. Take that away from Lindengrove on a copy, and its sentence fails too.",
+      title: "Whose client are you?",
+      lead: "The tax is withheld by the intermediary the client's transactions are made through, when it is resident in Romania or has a permanent establishment there with intermediary status (Fiscal Code art. 96^1(1), read with Norms 1/6218/2023 art. 11, as this demo reads them). Brightwater's branch has no part in its clients' transactions, so its tax claim is contradicted in the ledger; Lindengrove is its clients' intermediary, so its claim is verified. On a copy, send Lindengrove's orders abroad for execution and the claim still holds; move the client's contract and account abroad and it fails. In the explanations below, \"carries out the client's transactions\" is the law's phrase as this demo reads it: the transactions are made through that intermediary, whoever executes the orders.",
       legend: "Lindengrove's sources say",
       control: {
         kind: "choice",
         options: [
-          { value: "published", label: "As published: the bank executes its clients' transactions" },
-          { value: "abroad", label: "Changed: the bank passes the orders to a broker outside Romania, which executes them" },
+          { value: "published", label: "As published: the bank is your intermediary and executes your transactions" },
+          { value: "routed", label: "Changed: the bank stays your intermediary and passes your orders to a broker outside Romania, which executes them" },
+          { value: "abroad", label: "Changed: your contract and account are with a company outside Romania; the bank only introduces clients" },
         ],
       },
-      accepts: (value) => value === "abroad",
-      note: (run) => (run.result.status === "contradicted" && run.result.evidence.some((source) => source.changed && /does not calculate or withhold Romanian tax/.test(source.quote))
-        ? "Contradicted, rather than not supported: on the copy, the bank's own tax information now says it does not withhold the tax."
-        : ""),
-      apply(firm) {
-        firm.register.entry = WhatIf.swap(firm.register.entry, "registered for investment services.", "registered for the reception and transmission of orders.");
+      accepts: (value) => value === "routed" || value === "abroad",
+      note: (run) => {
+        if (run.result.status === "verified" && run.facts.length) {
+          return "Still verified: who executes the orders changed, who the client's intermediary is did not. The bank's tax information on the copy still says it withholds the tax.";
+        }
+        return run.result.status === "contradicted" && run.result.evidence.some((source) => source.changed && /does not calculate or withhold Romanian tax/.test(source.quote))
+          ? "Contradicted, rather than not supported: on the copy, the bank's own tax information now says it does not withhold the tax."
+          : "";
+      },
+      apply(firm, value) {
         firm.register.facts.romanian_structure_executes_orders = false;
+        if (value === "routed") {
+          firm.register.entry = WhatIf.swap(firm.register.entry, "registered for investment services.", "registered for the reception and transmission of orders.");
+          WhatIf.rewrite(firm, "tax-information", /is the intermediary that executes your transactions/,
+            "Lindengrove Bank S.A. is your intermediary: it receives your orders under its contract with you and passes them to a partner broker outside Romania, which executes them. Lindengrove Bank S.A. calculates, withholds and pays the tax on each capital gain: 3% for securities held 365 days or more, 6% for less than 365 days. Losses on these transactions are not offset or carried forward.");
+          return;
+        }
+        firm.register.entry = WhatIf.swap(firm.register.entry, "registered for investment services.", "which introduces clients to an investment firm outside Romania.");
+        firm.register.facts.romanian_structure_is_client_intermediary = false;
         WhatIf.rewrite(firm, "tax-information", /is the intermediary that executes your transactions/,
-          "Lindengrove Bank S.A. receives your orders and passes them to a partner broker outside Romania, which executes your transactions. Lindengrove Bank S.A. does not calculate or withhold Romanian tax on capital gains. Clients resident in Romania declare and pay the tax on their gains themselves.");
+          "Your investment account is opened and held with a partner investment firm outside Romania, under your contract with that firm, which receives and executes your orders. Lindengrove Bank S.A. introduces clients and is not a party to your transactions. Lindengrove Bank S.A. does not calculate or withhold Romanian tax on capital gains. Clients resident in Romania declare and pay the tax on their gains themselves.");
       },
     },
     {
@@ -117,6 +130,7 @@ export class WhatIf {
    * source pack keeps them beside the lines that state them; an experiment changes both.
    */
   static FACTS = [
+    { source: "Register data", label: "The client's transactions are made through the institution's Romanian structure, as the client's own intermediary", read: (firm) => (firm.register.facts.romanian_structure_is_client_intermediary ? "yes" : "no") },
     { source: "Register data", label: "The institution's Romanian structure executes its clients' orders", read: (firm) => (firm.register.facts.romanian_structure_executes_orders ? "yes" : "no") },
     { source: "Fee data", label: "Length of the promotion", read: (firm) => (firm.zero_commission?.months ? `${firm.zero_commission.months} months` : "") },
     { source: "Fee data", label: "Monthly turnover cap on zero commission", read: (firm) => (firm.zero_commission ? (firm.zero_commission.cap_eur ? `EUR ${Number(firm.zero_commission.cap_eur).toLocaleString("en")}` : "none") : "") },
