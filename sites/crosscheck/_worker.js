@@ -3,7 +3,7 @@
 // It answers the OpenAI-compatible chat-completions requests that the reference runtime
 // sends to this site's default router (llm_router.publisher_funded in agent-manifest.json).
 // It is not a language model: it follows the network's instructions in a fixed order
-// (ask each institution, then call verify_offers once) and its final answer repeats the
+// (read the plan, ask each institution, then call verify_offers once) and its final answer repeats the
 // summary that code wrote. Every answer says so. A visitor who brings a key uses their
 // own router instead (llm_router.byok_router), and this code is not involved.
 // All other paths are served from the static files.
@@ -36,9 +36,12 @@ export function nextStep(messages = [], tools = []) {
   }
   const verify = names.find((n) => /verify_offers$/.test(n));
   if (verify) {
-    // The client's agent: ask each institution, then check once, then report.
+    // The client's agent: read the plan, ask each institution, then check once, then report.
+    const plan = names.find((n) => /read_plan$/.test(n));
+    if (plan && !called.has(plan)) return { call: { name: plan, args: {} } };
+    const size = sizeOf([...results].reverse().find((m) => m.name === plan)?.content);
     const partner = names.find((n) => n !== verify && /_offers$/.test(n) && !called.has(n));
-    if (partner) return { call: { name: partner, args: { request: REQUEST } } };
+    if (partner) return { call: { name: partner, args: { request: size ? REQUEST.replace("EUR 300,000", `EUR ${size.toLocaleString("en")}`) : REQUEST } } };
     if (!called.has(verify)) return { call: { name: verify, args: {} } };
     const last = [...results].reverse().find((m) => m.name === verify);
     return { content: `${NOTE}\n\n${summaryOf(last?.content)}` };
@@ -65,6 +68,20 @@ function summaryOf(content) {
   } catch { /* not JSON */ }
   // Never pass on raw tool output: the ledger on the page says what happened.
   return "Code wrote no summary for this check. The claim ledger on this page shows what happened; ask again, or check the institutions' published offers with the button above the ledger.";
+}
+
+/**
+ * The plan size the page's read_plan action returned: a whole number of euros in the
+ * range the demo answers, or 0. Only this number goes into the request, never text.
+ */
+function sizeOf(content) {
+  try {
+    const parsed = JSON.parse(textOf(content));
+    const size = parsed?.result?.portfolio_eur ?? parsed?.portfolio_eur;
+    return Number.isInteger(size) && size >= 10000 && size <= 10000000 ? size : 0;
+  } catch {
+    return 0;
+  }
 }
 
 function textOf(content) {

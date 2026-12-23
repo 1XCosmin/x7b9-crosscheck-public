@@ -73,24 +73,34 @@ class DemoRouter extends MockRouter {
       if (results.length === 0) {
         return { tool: "website_get_offer", args: {} };
       }
-      const offer = JSON.parse(results[results.length - 1]).result.offer;
-      return { text: `${offer.text} Conditions: ${offer.conditions}` };
+      const got = JSON.parse(results[results.length - 1]).result;
+      return { text: got.needs_plan ? got.message : `${got.offer.text} Conditions: ${got.offer.conditions}` };
     }
-    return DemoRouter.desk(results);
+    return DemoRouter.desk(results, this.skipPlan);
   }
 
   /**
    * Crosscheck's desk: ask the three institutions in turn, then check each reply.
    */
-  static desk(results) {
+  static desk(all, skipPlan = false) {
+    // As the network instructs: read the plan first, alone; a desk that skips it shows
+    // what the institutions' sites do when no plan arrives.
+    if (!skipPlan && all.length === 0) {
+      return { tool: "website_read_plan", args: {} };
+    }
+    const results = skipPlan ? all : all.slice(1);
     const count = Demo.IDS.length;
     if (results.length < count) {
-      return { tool: Institutions.LIST[results.length].network, request: Institutions.PLAN.request };
+      if (!skipPlan && !JSON.parse(all[0]).result?.request) throw new Error(`read_plan result: ${all[0].slice(0, 500)}`);
+      return { tool: Institutions.LIST[results.length].network, request: skipPlan ? Institutions.PLAN.request : JSON.parse(all[0]).result.request };
+    }
+    if (skipPlan && results.length > count) {
+      return { text: `DESK_FINAL: ${results[count].slice(0, 400)}` };
     }
     if (results.length === count) {
       return { tool: "website_verify_offers", args: {} };
     }
-    if (!JSON.parse(results[count]).result?.institutions) throw new Error(`verify result: ${results[count].slice(0, 600)}`);
+    if (!JSON.parse(results[count]).result?.institutions) throw new Error(`verify result: ${results[count].slice(0, 300)} || partners: ${results.slice(0, count).map((one) => one.slice(0, 260)).join(" || ")} || plan: ${all[0].slice(0, 300)}`);
     const lines = JSON.parse(results[count]).result.institutions
       .map((receipt) => `${receipt.institution}: ${receipt.results.map((item) => `${item.topic}=${item.status}`).join(", ")}`);
     return { text: `DESK_FINAL:\n${lines.join("\n")}` };
@@ -134,8 +144,45 @@ class DemoRouter extends MockRouter {
   }
 }
 
-test("the desk asks three institutions after consent, and code checks each reply", async () => {
-  const router = new DemoRouter(Demo.KEY, Institutions.PLAN.request, 3, 0);
+// The reference test harness runs a bridge action without the sly_data the runtime sends
+// with it (action-transport.js picks the fields the action declares it reads). This puts
+// that one step back, once: each institution's get_offer gets the fields it reads from
+// what the desk's read_plan wrote, let through by the network's own allow.to_downstream rule
+// and picked by the runtime's own pickSlyData. A desk that skipped the plan wrote nothing.
+const TRANSPORT = { skip: false };
+{
+  const { allowedDownstreamSly, filterSlyData } = await fromSites("crosscheck/runtime/kernel.js");
+  const { Plan } = await fromSites("crosscheck/js/plan.js");
+  const desk = JSON.parse(await readFile(path.join(SITES, "crosscheck", "x7b9_crosscheck.network.json"), "utf8")).tools.find((tool) => tool.name === "crosscheck_desk");
+  const downstream = () => filterSlyData(TRANSPORT.skip ? {} : { plan: { portfolio_eur: Plan.amount }, offer_brightwater: { text: "x" } }, allowedDownstreamSly(desk) || []);
+  assert.deepEqual(Object.keys(filterSlyData({ plan: { portfolio_eur: 1 }, offer_brightwater: {}, other: 1 }, allowedDownstreamSly(desk))), ["plan"], "only the plan goes to a partner");
+  for (const id of ["brightwater", "lindengrove", "tarnwick"]) {
+    const { SiteActions: Desk } = await fromSites(`${id}/site-actions.js`);
+    const original = Desk.offerAction;
+    Desk.offerAction = () => {
+      const definition = original.call(Desk);
+      return { ...definition, execute: (input, context = {}) => definition.execute(input, { ...context, slyData: pickSlyData(downstream(), definition.slyData.reads) }) };
+    };
+  }
+}
+
+/**
+ * One turn of Crosscheck's desk on the reference engine, with the four sites served.
+ *
+ * :param size: The plan size the visitor typed.
+ * :param skipPlan: True for a desk that asks the institutions without reading the plan.
+ * :param lindengrove: The statuses expected for Lindengrove's claims; empty when no
+ *     offer is expected to arrive.
+ */
+async function turn(size, skipPlan, lindengrove) {
+  const { planAction } = await fromSites("crosscheck/site-actions-all.js");
+  const { Plan } = await fromSites("crosscheck/js/plan.js");
+  Plan.type(String(size));
+  Plan.startTurn();
+  // The mock router tells a partner's chat by the request it expects.
+  const router = new DemoRouter(Demo.KEY, skipPlan ? Institutions.PLAN.request : Institutions.requestFor(size), 3, 0);
+  router.skipPlan = skipPlan;
+  TRANSPORT.skip = skipPlan;
   const web = new ExampleWeb(router, new URL(Demo.ROUTER).origin, Demo.KEY);
   web.serve(ORIGINS.crosscheck, path.join(SITES, "crosscheck"));
   for (const id of Demo.IDS) {
@@ -154,6 +201,7 @@ test("the desk asks three institutions after consent, and code checks each reply
   try {
     const engine = new Engine({ originUrl: ORIGINS.crosscheck, byokKey: Demo.KEY, routerOverride: Demo.ROUTER, modelOverride: "" });
     engine.actions.register({ base: ORIGINS.crosscheck, network: "x7b9_crosscheck" }, SiteActions.offersAction());
+    engine.actions.register({ base: ORIGINS.crosscheck, network: "x7b9_crosscheck" }, planAction());
     engine.onConsent = async (info) => {
       cards.push({ label: info.peerLabel, host: info.peerOrigin, before: web.requests.length });
       return "allow";
@@ -181,10 +229,19 @@ test("the desk asks three institutions after consent, and code checks each reply
     assert.equal(chat.roles[0], "system");
     assert.equal(chat.roles[1], "user");
   }
-  // Code set the statuses, as for the published offers.
-  assert.match(result.text, /brightwater: zero_commission=verified, transfer_cost=verified, romanian_presence=verified, tax_withholding_at_source=contradicted/);
-  assert.match(result.text, /lindengrove: commission_rate=individual_term, tax_withholding_at_source=verified, transfer_cost=unsupported/);
-  assert.match(result.text, /tarnwick: zero_commission=contradicted, romanian_presence=verified, tax_withholding_at_source=verified, transfer_cost=verified/);
+  if (lindengrove) {
+    // Code set the statuses, as for the published offers; the plan's size reached each
+    // institution's site as sly_data, so Lindengrove answered for that size.
+    assert.match(result.text, /brightwater: zero_commission=verified, transfer_cost=verified, romanian_presence=verified, tax_withholding_at_source=contradicted/);
+    assert.match(result.text, new RegExp(`lindengrove: commission_rate=${lindengrove}, tax_withholding_at_source=verified, transfer_cost=unsupported`));
+    assert.match(result.text, /tarnwick: zero_commission=contradicted, romanian_presence=verified, tax_withholding_at_source=verified, transfer_cost=verified/);
+    const sent = router.partnerChats().map((chat) => JSON.stringify(chat)).join(" ");
+    assert.match(sent, new RegExp(`EUR ${Number(size).toLocaleString("en")} ETF portfolio`), "the request names the plan's size");
+  } else {
+    // No plan was handed over, so no institution's site gave an offer and nothing was checked.
+    assert.match(result.text, /No institution's offer has arrived yet/);
+    assert.doesNotMatch(result.text, /verified|contradicted|individual_term/);
+  }
   // The key went only to the router, and nothing unexpected was fetched.
   for (const request of web.requests) {
     if (request.origin !== new URL(Demo.ROUTER).origin) {
@@ -192,4 +249,18 @@ test("the desk asks three institutions after consent, and code checks each reply
     }
   }
   assert.deepEqual(web.unexpected, [], `Unexpected URLs: ${web.unexpected.join(", ")}`);
+}
+
+test("the desk reads the plan, asks three institutions after consent, and code checks each reply", async () => {
+  await turn(300000, false, "individual_term");
+});
+
+test("the plan's size reaches each institution's site: at EUR 250,000 and below Lindengrove quotes its standard schedule", async () => {
+  await turn(249999, false, "verified");
+  await turn(250000, false, "verified");
+  await turn(250001, false, "individual_term");
+});
+
+test("a desk that skips the plan gets no offer from any institution, so nothing is checked for another portfolio", async () => {
+  await turn(180000, true, "");
 });

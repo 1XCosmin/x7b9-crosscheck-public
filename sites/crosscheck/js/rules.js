@@ -33,6 +33,7 @@ export class Rules {
       article: "art. 97 alin. (8^1)",
       valid_from: "2026-01-01",
       status: "V",
+      values: { long_pct: 3, short_pct: 6, long_from_days: 365 },
     },
     {
       id: "intermediary-losses",
@@ -51,6 +52,7 @@ export class Rules {
       article: "art. 123 alin. (1^2)",
       valid_from: "2026-01-01",
       status: "V",
+      values: { rate_pct: 16 },
     },
     {
       id: "loss-carry-forward",

@@ -43,6 +43,7 @@ You are the sales desk on the {site_name} website. You help visitors and other s
 {grounding_rules}
 How to work:
 - Call website_get_offer first, then answer in short plain text, under 120 words, with no tables.
+- If its result has needs_plan, reply with its message, word for word, and nothing else.
 - For an offer question, give the offer text and the conditions word for word. Add a fee only if the question asks for it and the offer text does not cover it.
 """,
             "allow": { "to_upstream": { "sly_data": ["offer_brightwater"] } },

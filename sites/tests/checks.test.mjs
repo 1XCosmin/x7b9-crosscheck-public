@@ -421,13 +421,22 @@ test("a published claim's status is worked out from the sources, not stored: cha
   assert.equal(status(lindengrove, /^We also cover/), "verified");
 });
 
-test("the page's assistant has the offers check only; a claim a visitor types has no path to a status", async () => {
+test("the page's assistant has the offers check and the plan read; a claim a visitor types has no path to a status", async () => {
   const { readFileSync } = await import("node:fs");
   const registered = [];
   SiteActions.registerActions({ register: (definition) => registered.push(definition.name) });
   assert.deepEqual(registered, ["verify_offers"]);
   const manifest = JSON.parse(readFileSync(new URL("../crosscheck/agent-manifest.json", import.meta.url)));
-  assert.deepEqual(manifest.actions.agentTools, ["verify_offers"]);
+  assert.deepEqual(manifest.actions.agentTools, ["read_plan", "verify_offers"]);
+  // The manifest loads a module that adds the plan read to the offers check; the plan read
+  // takes no arguments either, and writes one private field.
+  assert.equal(manifest.actions.module, "./site-actions-all.js");
+  const all = await import("../crosscheck/site-actions-all.js");
+  const both = [];
+  all.registerActions({ register: (definition) => both.push(definition.name) });
+  assert.deepEqual(both, ["verify_offers", "read_plan"]);
+  assert.deepEqual(all.planAction().inputSchema, { type: "object", properties: {}, additionalProperties: false });
+  assert.deepEqual(all.planAction().slyData, { writes: ["plan"] });
   const network = JSON.parse(readFileSync(new URL("../crosscheck/x7b9_crosscheck.network.json", import.meta.url)));
   const text = JSON.stringify(network);
   assert.doesNotMatch(text, /claims_checker|verify_claims/);

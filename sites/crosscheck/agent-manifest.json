@@ -71,9 +71,10 @@
   },
   "actions": {
     "version": 1,
-    "module": "./site-actions.js",
+    "module": "./site-actions-all.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
+      "read_plan",
       "verify_offers"
     ]
   }

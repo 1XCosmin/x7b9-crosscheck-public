@@ -16,9 +16,28 @@ export const DATA = {
   },
   "offer": {
     "title": "Bring your portfolio",
-    "text": "Move a portfolio worth more than EUR 250,000 to Brightwater and pay no commission on EU and US ETFs for 12 months. Transferring it in costs nothing. We have a Romanian branch. Because we have a Romanian branch, your capital gains tax is withheld at source and you have nothing to declare.",
-    "conditions": "Promotional offer for new clients who transfer at least EUR 250,000 by 31 March 2027. After 12 months the standard fee schedule applies."
+    "claims": [
+      {
+        "topic": "zero_commission",
+        "text": "Move a portfolio worth more than EUR 250,000 to Brightwater and pay no commission on EU and US ETFs for 12 months."
+      },
+      {
+        "topic": "transfer_cost",
+        "text": "Transferring it in costs nothing."
+      },
+      {
+        "topic": "romanian_presence",
+        "text": "We have a Romanian branch."
+      },
+      {
+        "topic": "tax_withholding_at_source",
+        "text": "Because we have a Romanian branch, your capital gains tax is withheld at source and you have nothing to declare."
+      }
+    ],
+    "conditions": "Promotional offer for new clients who transfer at least EUR 250,000 by 31 March 2027. After 12 months the standard fee schedule applies.",
+    "text": "Move a portfolio worth more than EUR 250,000 to Brightwater and pay no commission on EU and US ETFs for 12 months. Transferring it in costs nothing. We have a Romanian branch. Because we have a Romanian branch, your capital gains tax is withheld at source and you have nothing to declare."
   },
+  "default_portfolio_eur": 300000,
   "documents": [
     {
       "id": "client-terms-4",

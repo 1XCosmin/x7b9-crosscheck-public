@@ -3,6 +3,8 @@
 // checks the claims each institution publishes on its own page. Emptied when a new message
 // starts.
 import { Crosscheck } from "./crosscheck.js";
+import { Plan } from "./plan.js";
+import { eur } from "./offer-for.js";
 import { Rules } from "./rules.js";
 import { SourcePack } from "./source-pack.js";
 
@@ -11,6 +13,8 @@ import { SourcePack } from "./source-pack.js";
  */
 export class Ledger {
   static CHANGED = "No offer results are shown for this turn: you sent a new message while the assistant was still working, and its results would answer your earlier request. When the assistant has finished, ask for the offers again.";
+
+  static lastRun = null;
 
   static LABELS = {
     verified: "Verified",
@@ -38,7 +42,16 @@ export class Ledger {
     card.append(heading, Ledger.summary(result));
     const table = Ledger.element("div", "claims");
     for (const item of result.results) {
-      table.append(Ledger.row(item));
+      const row = Ledger.row(item);
+      const fit = Plan.applies(result.institution, item);
+      if (fit) {
+        // True and applicable are two questions: the badge answers the first, this line the second.
+        const kind = fit.applies === null ? "any" : (fit.applies === "unclear" ? "unclear" : (fit.applies ? "yes" : "no"));
+        const line = Ledger.element("p", `applies applies-${kind}`);
+        line.append(Ledger.element("strong", "", { yes: "Fits the size of your plan. ", no: "Does not fit the size of your plan. ", any: "The same for a plan of any size. ", unclear: "Unclear for a plan of exactly this size. " }[kind]), fit.text);
+        row.querySelector(".why").after(line);
+      }
+      table.append(row);
     }
     if (result.omitted) {
       card.append(Ledger.element("p", "why", `The offer its site sent leaves out ${result.omitted} of the ${result.published} claims in its published offer.`));
@@ -56,6 +69,14 @@ export class Ledger {
    */
   static showRun(result) {
     Ledger.reset();
+    if (!Plan.handed) {
+      // The assistant asked without reading the plan, so the institutions' sites gave no offer.
+      const missing = Ledger.element("p", "applies applies-no");
+      missing.id = "ledger-plan-missing";
+      missing.append(Ledger.element("strong", "", "Your plan was not handed over. "),
+        `The assistant asked the institutions without reading your plan first, so their sites gave no offer: they answer a calling site only for the size of the client's portfolio, here ${eur(Plan.amount)}, never for another one. Send your message again.`);
+      document.querySelector("#ledger-cards").before(missing);
+    }
     if (!result || !result.ok) {
       Ledger.showSummary("Nothing was checked in this run: no institution's offer had arrived when the check ran.");
       return;
@@ -63,7 +84,9 @@ export class Ledger {
     if (result.summary) {
       Ledger.showSummary(result.summary);
       Ledger.tally(result.institutions);
+      Ledger.reveal();
     }
+    Ledger.announce(result);
     for (const one of result.institutions) {
       if (one.ok) {
         Ledger.show(one);
@@ -107,10 +130,24 @@ export class Ledger {
    */
   static reset() {
     document.querySelector("#ledger-cards")?.replaceChildren();
+    document.querySelector("#ledger-plan-missing")?.remove();
+    document.querySelector("#ledger-busy")?.remove();
     document.querySelector("#ledger-summary")?.remove();
     document.querySelector("#ledger-tally")?.remove();
     document.querySelector("#ledger-pointer")?.remove();
+    document.querySelector("#ledger-plan")?.remove();
     document.querySelector("#ledger-empty")?.remove();
+    Ledger.announce(null);
+  }
+
+  /**
+   * Keep the run the ledger shows, and tell the rest of the page it changed.
+   *
+   * :param run: A Crosscheck.verifyRequest result the ledger shows, or null when it is empty.
+   */
+  static announce(run) {
+    Ledger.lastRun = run;
+    document.dispatchEvent(new CustomEvent("crosscheck:ledger", { detail: run }));
   }
 
   /**
@@ -163,8 +200,14 @@ export class Ledger {
     pointer.id = "ledger-pointer";
     const link = Ledger.element("a", "", "Change a source and watch the verdict");
     link.href = "#whatif";
-    pointer.append(link, ".");
-    document.querySelector("#ledger-summary")?.before(line, pointer);
+    const yours = Ledger.element("a", "", "Put in your own numbers");
+    yours.href = "#yours";
+    pointer.append(link, ". What would they mean for a gain of your own? ", yours, ".");
+    const plan = Ledger.element("p", "ledger-plan");
+    plan.id = "ledger-plan";
+    plan.append(Ledger.element("strong", "", `Checked for your plan: an ETF portfolio of ${eur(Plan.amount)}. `),
+      "A status says whether the sources back a claim. Where a claim depends on the size of the portfolio, a second line says whether it fits the size of yours.");
+    document.querySelector("#ledger-summary")?.before(plan, line, pointer);
   }
 
   /**
@@ -255,6 +298,21 @@ export class Ledger {
   }
 
   /**
+   * On a narrow screen the ledger sits below the chat, so a result that arrives during a
+   * turn would stay off screen: bring the ledger into view when it is not visible.
+   */
+  static reveal() {
+    const ledger = document.querySelector("#ledger");
+    if (!ledger || !window.matchMedia("(max-width: 820px)").matches) {
+      return;
+    }
+    const top = ledger.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.6) {
+      ledger.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  /**
    * Wire the keyless button and fill the static parts of the page.
    */
   static start() {
@@ -266,8 +324,21 @@ export class Ledger {
       }
     }, true);
     document.querySelector("#plan").textContent = SourcePack.PLAN.request;
+    document.addEventListener("crosscheck:plan", () => {
+      document.querySelector("#plan").textContent = SourcePack.PLAN.request;
+    });
     for (const button of document.querySelectorAll(".check-published")) {
       button.addEventListener("click", () => {
+        // A turn under way was asked for its own plan: changing the plan now would show its
+        // answers under another size. The button waits until the assistant has finished.
+        document.querySelector("#ledger-busy")?.remove();
+        if (document.querySelector(".ns-inputbar")?.dataset.turnActive === "true") {
+          const busy = Ledger.element("p", "whatif-refused", "The assistant is still working on a check for the plan it was given. Use this button when it has finished.");
+          busy.id = "ledger-busy";
+          document.querySelector("#ledger-cards").before(busy);
+          return;
+        }
+        Plan.checkNow();
         const results = Crosscheck.checkPublishedOffers();
         Ledger.showRun({ ok: true, summary: Crosscheck.summary(results), institutions: results, missing: [] });
         document.querySelector("#ledger").scrollIntoView({ behavior: "smooth" });

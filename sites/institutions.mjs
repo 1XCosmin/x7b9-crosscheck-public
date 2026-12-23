@@ -113,6 +113,28 @@ export class Institutions {
           { topic: "transfer_cost", text: "We also cover the fees your current broker charges for the transfer." },
         ],
         conditions: "Individual commission terms are confirmed in writing by your relationship manager.",
+        // What the desk answers depends on the size of the plan: the fee schedule's note 3
+        // opens individual terms above EUR 250,000, so up to that amount it quotes the
+        // standard schedule. At EUR 300,000 the answer is the offer above, word for word.
+        by_portfolio: {
+          above_eur: 250000,
+          up_to: {
+            claims: [
+              { topic: "commission_rate", text: "Our commission is 0.15% per order, minimum EUR 3." },
+              { topic: "tax_withholding_at_source", text: "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year." },
+              { topic: "transfer_cost", text: "We also cover the fees your current broker charges for the transfer." },
+            ],
+            conditions: "Standard fee schedule. Individual commission terms are available for portfolios above EUR 250,000.",
+          },
+          above: {
+            claims: [
+              { topic: "commission_rate", text: "For a portfolio of {portfolio} we can offer you a commission of 0.08% per order." },
+              { topic: "tax_withholding_at_source", text: "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year." },
+              { topic: "transfer_cost", text: "We also cover the fees your current broker charges for the transfer." },
+            ],
+            conditions: "Individual commission terms are confirmed in writing by your relationship manager.",
+          },
+        },
       },
       documents: [
         {
@@ -184,5 +206,15 @@ export class Institutions {
    */
   static offerText(institution) {
     return institution.offer.claims.map((claim) => claim.text).join(" ");
+  }
+
+  /**
+   * The request the client's agent puts to each institution for a plan of a given size.
+   *
+   * :param portfolioEur: The plan size in euros.
+   * :return: The request text.
+   */
+  static requestFor(portfolioEur) {
+    return Institutions.PLAN.request.replace("EUR 300,000", `EUR ${Number(portfolioEur).toLocaleString("en")}`);
   }
 }

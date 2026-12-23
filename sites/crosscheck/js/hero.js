@@ -3,6 +3,8 @@
 // the ledger, and is marked as an example from the demo: the visitor has not asked for
 // anything yet. The main button sends the visitor's agent to ask.
 import { Crosscheck } from "./crosscheck.js";
+import { Plan } from "./plan.js";
+import { eur } from "./offer-for.js";
 import { Ledger } from "./ledger.js";
 import { SourcePack } from "./source-pack.js";
 import { WhatIf } from "./whatif.js";
@@ -66,7 +68,7 @@ export class Hero {
       document.querySelector("#assistant").scrollIntoView({ behavior: "smooth" });
       return false;
     }
-    input.value = Hero.QUESTION;
+    input.value = Hero.QUESTION.replace(eur(Plan.DEMO), eur(Plan.pending()));
     send.click();
     // Straight to the conversation, where the first request waits for the visitor's consent.
     document.querySelector("#agent-app").scrollIntoView({ behavior: "smooth" });

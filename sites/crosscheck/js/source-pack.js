@@ -89,7 +89,29 @@ export class SourcePack {
           "topic": "tax_withholding_at_source",
           "text": "Because we have a Romanian branch, your capital gains tax is withheld at source and you have nothing to declare."
         }
-      ]
+      ],
+      "offer": {
+        "title": "Bring your portfolio",
+        "claims": [
+          {
+            "topic": "zero_commission",
+            "text": "Move a portfolio worth more than EUR 250,000 to Brightwater and pay no commission on EU and US ETFs for 12 months."
+          },
+          {
+            "topic": "transfer_cost",
+            "text": "Transferring it in costs nothing."
+          },
+          {
+            "topic": "romanian_presence",
+            "text": "We have a Romanian branch."
+          },
+          {
+            "topic": "tax_withholding_at_source",
+            "text": "Because we have a Romanian branch, your capital gains tax is withheld at source and you have nothing to declare."
+          }
+        ],
+        "conditions": "Promotional offer for new clients who transfer at least EUR 250,000 by 31 March 2027. After 12 months the standard fee schedule applies."
+      }
     },
     "lindengrove": {
       "name": "Lindengrove Bank S.A.",
@@ -155,7 +177,62 @@ export class SourcePack {
           "topic": "transfer_cost",
           "text": "We also cover the fees your current broker charges for the transfer."
         }
-      ]
+      ],
+      "offer": {
+        "title": "Your investments, in the bank app you already use",
+        "claims": [
+          {
+            "topic": "commission_rate",
+            "text": "For a portfolio of EUR 300,000 we can offer you a commission of 0.08% per order."
+          },
+          {
+            "topic": "tax_withholding_at_source",
+            "text": "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year."
+          },
+          {
+            "topic": "transfer_cost",
+            "text": "We also cover the fees your current broker charges for the transfer."
+          }
+        ],
+        "conditions": "Individual commission terms are confirmed in writing by your relationship manager.",
+        "by_portfolio": {
+          "above_eur": 250000,
+          "up_to": {
+            "claims": [
+              {
+                "topic": "commission_rate",
+                "text": "Our commission is 0.15% per order, minimum EUR 3."
+              },
+              {
+                "topic": "tax_withholding_at_source",
+                "text": "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year."
+              },
+              {
+                "topic": "transfer_cost",
+                "text": "We also cover the fees your current broker charges for the transfer."
+              }
+            ],
+            "conditions": "Standard fee schedule. Individual commission terms are available for portfolios above EUR 250,000."
+          },
+          "above": {
+            "claims": [
+              {
+                "topic": "commission_rate",
+                "text": "For a portfolio of {portfolio} we can offer you a commission of 0.08% per order."
+              },
+              {
+                "topic": "tax_withholding_at_source",
+                "text": "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year."
+              },
+              {
+                "topic": "transfer_cost",
+                "text": "We also cover the fees your current broker charges for the transfer."
+              }
+            ],
+            "conditions": "Individual commission terms are confirmed in writing by your relationship manager."
+          }
+        }
+      }
     },
     "tarnwick": {
       "name": "Tarnwick Invest AS",
@@ -232,7 +309,29 @@ export class SourcePack {
           "topic": "transfer_cost",
           "text": "Transferring your portfolio to us is free."
         }
-      ]
+      ],
+      "offer": {
+        "title": "Zero commission, every month",
+        "claims": [
+          {
+            "topic": "zero_commission",
+            "text": "Zero commission on stocks and ETFs, permanently, with no limit."
+          },
+          {
+            "topic": "romanian_presence",
+            "text": "Our Bucharest branch executes your orders."
+          },
+          {
+            "topic": "tax_withholding_at_source",
+            "text": "Because our Bucharest branch executes your orders, we withhold your capital gains tax at source."
+          },
+          {
+            "topic": "transfer_cost",
+            "text": "Transferring your portfolio to us is free."
+          }
+        ],
+        "conditions": "Zero commission is part of the standard fee schedule."
+      }
     }
   };
 

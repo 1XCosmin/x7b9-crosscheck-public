@@ -15,13 +15,27 @@ An offer that contains any other wording gets no status at all, and a claim in a
 wording sent through the action bridge is marked not checked: neither confirmed nor
 contradicted. Code sets each status (verified, individual term, contradicted, not
 supported, not checked) and writes the summary. The page gives no status to a
-claim a visitor types, and its assistant is instructed not to judge one. The demo plan is a EUR 300,000 ETF portfolio, and the sources are a
-copy dated 17 December 2026.
+claim a visitor types, and its assistant is instructed not to judge one. The plan is an ETF portfolio whose size the visitor sets, EUR 300,000 unless
+changed, and the sources are a copy dated 17 December 2026.
+
+The size of the plan reaches each institution's agent as private data (`sly_data`), apart
+from the text the models read, and code its site publishes picks the offer it publishes for
+that size, whatever the request text says. Beside each status, which says whether the
+sources back a claim, the ledger says whether a claim that depends on the size of the
+portfolio fits a plan of that size. A section named
+"Your own numbers" works out the income tax on a gain the visitor types under each regime,
+at the rates in force from 2026, by the status of each institution's claim, and lists
+questions for the visitor's own broker.
 
 Without a key, a scripted demo agent answers instead of a language model: it asks the
-three institutions with a fixed request, then repeats the summary code wrote, and the page
-labels it as a mock. A visitor's key goes to the AI provider the visitor chooses, never to
+three institutions with a request that is fixed apart from the size of the plan, then
+repeats the summary code wrote, and the page labels it as a mock. A visitor's key goes to the AI provider the visitor chooses, never to
 the scripted agent.
+
+All four agents run in the visitor's browser, on the reference runtime. Each institution's
+site publishes its agent and serves the action bridge that returns its offer. In a keyless
+turn traced on a local build, the institutions' servers received only requests for their
+files.
 
 Built with AI assistance and tested in separate AI review runs.
 
@@ -32,7 +46,7 @@ Work in progress for the Open Agentic Web Challenge.
 ## What is here
 
 - `sites/crosscheck/`: the Crosscheck site. Network `x7b9_crosscheck` with one agent:
-  `crosscheck_desk` is instructed to ask the institutions, then call `verify_offers` once: it takes no
+  `crosscheck_desk` is instructed to read the visitor's plan (`read_plan`), ask the institutions, then call `verify_offers` once: it takes no
   arguments and checks only the offers the institutions' sites sent back as sly_data, so
   no text a model writes enters that check. An offer is taken whole: it is made only of
   claims of the published offer, or no part of it gets a status. Each new
@@ -56,6 +70,16 @@ Work in progress for the Open Agentic Web Challenge.
   section. A visitor changes a fact the checks read and the lines that state it, on a copy
   kept in that section only, and `evaluate` checks the same published claim again. It also
   shows what a withholding claim is worth in income tax on one example gain.
+- `sites/crosscheck/js/plan.js`, `js/plan-control.js`, `site-actions-all.js` and
+  `sites/offer-for.mjs`: the visitor's plan. The size is fixed when a message is sent.
+  `read_plan`, a page action with no arguments, writes it as sly_data; the network lets
+  only that field go to the institutions' sites; each site's `get_offer` answers with the
+  offer it publishes for that size and gives a calling site no offer when no plan arrives.
+  Setting the size changes data only: which published offer Crosscheck's copy holds for
+  it. `plan.js` also works out, from fields kept beside the text, whether a claim fits the
+  size of the plan; that line is not a status.
+- `sites/crosscheck/js/stake.js`: "Your own numbers". The rates are data in `rules.js`.
+  Nothing typed there is treated as a claim.
 - `kit/keyless-demo-router/`: the scripted agent as a one-file kit other agent sites can
   reuse, with a script per site, a local server and its own README.
 - `sites/crosscheck/_worker.js`: the scripted demo agent, served by the Crosscheck site as
@@ -68,7 +92,8 @@ Work in progress for the Open Agentic Web Challenge.
   `tools/build_sites.mjs` writes their sites and Crosscheck's dated source pack.
 - `sites/crosscheck/js/rules.js`: the tax articles shown as evidence, each with its start
   date and check status, quoted from the consolidated Romanian Fiscal Code. The rates and
-  holding periods they set are compared in `crosscheck.js`, not read from this file.
+  holding periods they set are compared in `crosscheck.js`; `stake.js` reads the rates
+  for its sums from this file.
 
 All institutions and the register are fictional. Nothing here is investment, legal or tax advice.
 
@@ -87,6 +112,8 @@ node --test sites/tests/checks.test.mjs
 node --test sites/tests/scripted.test.mjs
 node --test sites/tests/hero.test.mjs
 node --test sites/tests/whatif.test.mjs
+node --test sites/tests/plan.test.mjs
+node --test sites/tests/stake.test.mjs
 node --test sites/tests/kit.test.mjs
 AGENTIC_WEB=<agentic-web> node --test sites/tests/interop.test.mjs
 ```

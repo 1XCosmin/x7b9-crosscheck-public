@@ -45,6 +45,9 @@ export class WhatIf {
         ],
       },
       accepts: (value) => value === "abroad",
+      note: (run) => (run.result.status === "contradicted" && run.result.evidence.some((source) => source.changed && /does not calculate or withhold Romanian tax/.test(source.quote))
+        ? "Contradicted, rather than not supported: on the copy, the bank's own tax information now says it does not withhold the tax."
+        : ""),
       apply(firm) {
         firm.register.entry = WhatIf.swap(firm.register.entry, "registered for investment services.", "registered for the reception and transmission of orders.");
         firm.register.facts.romanian_structure_executes_orders = false;
@@ -79,7 +82,7 @@ export class WhatIf {
       institution: "tarnwick",
       topic: "zero_commission",
       title: "Is there a limit behind “no limit”?",
-      lead: "Tarnwick's zero commission is real and permanent, but its fee schedule caps it. Type another cap, or remove it: the status and its explanation follow.",
+      lead: "Tarnwick's zero commission is real and permanent, but its fee schedule caps it. Type another cap: the explanation follows your number, and the claim stays contradicted, because any cap contradicts “no limit”. Remove the cap and the status changes.",
       legend: "Tarnwick's sources say zero commission applies up to a monthly turnover of",
       control: { kind: "number", min: 10000, max: 1000000, step: 10000, published: 100000, unit: "EUR (10,000 to 1,000,000, in steps of 10,000)", none: "Remove the limit" },
       accepts: (value) => value === "none" || (/^\d+$/.test(value) && Number(value) >= 10000 && Number(value) <= 1000000 && Number(value) % 10000 === 0 && Number(value) !== 100000),
@@ -272,6 +275,10 @@ export class WhatIf {
         " ", Ledger.element("span", "whatif-arrow", "→"), " ", Ledger.element("span", "tally-label", "On your changed copy:"), " ",
         Ledger.badge(run.result.status, Ledger.LABELS[run.result.status]));
       parts.push(line);
+      const note = experiment.note ? experiment.note(run) : "";
+      if (note) {
+        parts.push(Ledger.element("p", "whatif-note", note));
+      }
       const list = Ledger.element("div", "whatif-changes");
       list.append(Ledger.element("p", "whatif-changes-title", "Changed on the copy (not what the institution publishes): the fact the check reads, and each line that states it"));
       for (const fact of run.facts) {

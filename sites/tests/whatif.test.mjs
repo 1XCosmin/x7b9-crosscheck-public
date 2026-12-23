@@ -134,3 +134,19 @@ test("the stake uses the rates of the rules, and each rule as evidence links the
     assert.ok(Rules.SOURCE.endsWith(evidence.url.replace("https://", "")));
   }
 });
+
+test("the note under a changed status says only what the changed copy shows", () => {
+  const experiment = WhatIf.EXPERIMENTS.find((item) => item.id === "who-executes");
+  const changed = WhatIf.run("who-executes", "abroad");
+  assert.equal(changed.result.status, "contradicted");
+  assert.match(experiment.note(changed), /^Contradicted, rather than not supported/);
+  assert.ok(changed.changes.some((change) => /does not calculate or withhold Romanian tax/.test(change.after)), "the copy's tax information denies the withholding");
+  assert.equal(experiment.note(WhatIf.run("who-executes")), "", "no note on the entry as published");
+  // The cap experiment's lead promises a constant status for any typed cap and a change only on removal.
+  const cap = WhatIf.EXPERIMENTS.find((item) => item.id === "turnover-cap");
+  assert.match(cap.lead, /the claim stays contradicted/);
+  for (const value of ["10000", "50000", "250000", "1000000"]) {
+    assert.equal(status("turnover-cap", value), "contradicted");
+  }
+  assert.notEqual(status("turnover-cap", "none"), "contradicted");
+});

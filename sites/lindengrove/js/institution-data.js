@@ -16,9 +16,61 @@ export const DATA = {
   },
   "offer": {
     "title": "Your investments, in the bank app you already use",
-    "text": "For a portfolio of EUR 300,000 we can offer you a commission of 0.08% per order. As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year. We also cover the fees your current broker charges for the transfer.",
-    "conditions": "Individual commission terms are confirmed in writing by your relationship manager."
+    "claims": [
+      {
+        "topic": "commission_rate",
+        "text": "For a portfolio of EUR 300,000 we can offer you a commission of 0.08% per order."
+      },
+      {
+        "topic": "tax_withholding_at_source",
+        "text": "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year."
+      },
+      {
+        "topic": "transfer_cost",
+        "text": "We also cover the fees your current broker charges for the transfer."
+      }
+    ],
+    "conditions": "Individual commission terms are confirmed in writing by your relationship manager.",
+    "by_portfolio": {
+      "above_eur": 250000,
+      "up_to": {
+        "claims": [
+          {
+            "topic": "commission_rate",
+            "text": "Our commission is 0.15% per order, minimum EUR 3."
+          },
+          {
+            "topic": "tax_withholding_at_source",
+            "text": "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year."
+          },
+          {
+            "topic": "transfer_cost",
+            "text": "We also cover the fees your current broker charges for the transfer."
+          }
+        ],
+        "conditions": "Standard fee schedule. Individual commission terms are available for portfolios above EUR 250,000."
+      },
+      "above": {
+        "claims": [
+          {
+            "topic": "commission_rate",
+            "text": "For a portfolio of {portfolio} we can offer you a commission of 0.08% per order."
+          },
+          {
+            "topic": "tax_withholding_at_source",
+            "text": "As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year."
+          },
+          {
+            "topic": "transfer_cost",
+            "text": "We also cover the fees your current broker charges for the transfer."
+          }
+        ],
+        "conditions": "Individual commission terms are confirmed in writing by your relationship manager."
+      }
+    },
+    "text": "For a portfolio of EUR 300,000 we can offer you a commission of 0.08% per order. As a Romanian bank we withhold your capital gains tax at source: 3% on holdings kept more than a year, 6% under a year. We also cover the fees your current broker charges for the transfer."
   },
+  "default_portfolio_eur": 300000,
   "documents": [
     {
       "id": "tax-information",

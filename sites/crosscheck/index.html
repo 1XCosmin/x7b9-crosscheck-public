@@ -36,13 +36,19 @@
           <li><strong>You state your plan.</strong> <span id="plan"></span></li>
           <li><strong>Your agent is instructed to ask each institution's agent</strong>, on its own website. Each request goes out only after you agree on a consent card, or choose to always allow that site.</li>
           <li><strong>Crosscheck checks each offer in code.</strong> An offer made only of claims of the institution's published offer is split into those claims, and each is checked against dated copies of the institution's own documents, the demo register and the tax law. A language model never decides whether a claim holds.</li>
-          <li><strong>What is not checked.</strong> Crosscheck gives a status only to the claims of each institution's published offer, word for word as in its dated copy. An offer that contains any other wording gets no status at all. The page gives no status to a claim you type, and the assistant is instructed not to judge one. The demo plan is a EUR 300,000 ETF portfolio, with sources captured on the date shown in the ledger.</li>
+          <li><strong>What is not checked.</strong> Crosscheck gives a status only to the claims of each institution's published offer, word for word as in its dated copy. An offer that contains any other wording gets no status at all. The page gives no status to a claim you type, and the assistant is instructed not to judge one. The plan is an ETF portfolio of the size you set below, EUR 300,000 unless you change it, with sources captured on the date shown in the ledger.</li>
         </ol>
       </section>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask for offers, then check them</h2>
-        <p><strong>Without a key, a scripted demo agent answers here, not a language model.</strong> Send any message: it asks the three institutions for their offer on the EUR 300,000 plan with a fixed request, then repeats what code wrote. To talk to a real model, connect Otari or OpenRouter, or paste your own key, in the settings below, and try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
-        <p class="assistant-note">Without a key, your messages go to this site's scripted agent, which does not use what they say. With a key, your messages and this page's data go to the LLM provider you choose. Each institution's site gets only the request shown on its consent card.</p>
+        <div id="plan-control" class="plan-control">
+          <label for="plan-amount"><strong>Your plan:</strong> move an ETF portfolio of EUR</label>
+          <input id="plan-amount" type="number" inputmode="numeric" step="1" value="300000">
+          <p id="plan-say" class="plan-say" role="status"></p>
+          <p class="plan-hint">When your agent asks, the size is handed to each institution's agent as private data, apart from the text the models read, and code that institution's site publishes picks the offer for that size, in your browser. The ledger then says whether the sources back each claim and, for a claim that depends on the size of the portfolio, whether it fits the size of yours. Two institutions set terms at EUR 250,000: try 249,999, 250,000 and 250,001.</p>
+        </div>
+        <p><strong>Without a key, a scripted demo agent answers here, not a language model.</strong> Send any message: it asks the three institutions for their offer on the plan above, with a request that is fixed apart from the size of the plan, then repeats what code wrote. To talk to a real model, connect Otari or OpenRouter, or paste your own key, in the settings below, and try: “I want to move my EUR 300,000 ETF portfolio. What do the three institutions offer, and is it true?”</p>
+        <p class="assistant-note">Without a key, your messages go to this site's scripted agent, which does not use what they say. With a key, your messages and this page's data go to the LLM provider you choose. Each institution's agent gets only the request shown on its consent card and, as private data, the size of your plan; it runs in your browser, from files its site publishes. Without a key, the institution's server is asked only for those files.</p>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -58,6 +64,11 @@
         <p class="ledger-intro">Only this ledger shows what code checked; the assistant's words in the chat are not a check. Each new message starts with an empty ledger. A message sent while the assistant is still working empties it too, and no offer results are shown for the rest of that turn: ask for the offers again when the assistant has finished.</p>
         <p class="try-again">Or check the offers directly: <button id="check-published" class="check-published" type="button">Check the offers the institutions publish</button> runs the same checks in your browser, without the agents.</p>
         <div id="ledger-cards"><p id="ledger-empty">No checks yet.</p></div>
+      </section>
+      <section id="yours" class="whatif yours" aria-labelledby="yours-heading">
+        <h2 id="yours-heading">Your own numbers</h2>
+        <p class="ledger-intro">The institutions here are fictional; the tax rules are the real ones, at the rates in force from 2026. Type a gain of your own: code works out the income tax under each regime and shows which regime each institution's checked claim would put you in. A number you type is not a claim, so nothing typed gets a status.</p>
+        <div id="yours-card"></div>
       </section>
       <section id="whatif" class="whatif" aria-labelledby="whatif-heading">
         <h2 id="whatif-heading">Change a source, watch the verdict</h2>

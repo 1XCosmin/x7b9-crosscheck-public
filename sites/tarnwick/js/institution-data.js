@@ -16,9 +16,28 @@ export const DATA = {
   },
   "offer": {
     "title": "Zero commission, every month",
-    "text": "Zero commission on stocks and ETFs, permanently, with no limit. Our Bucharest branch executes your orders. Because our Bucharest branch executes your orders, we withhold your capital gains tax at source. Transferring your portfolio to us is free.",
-    "conditions": "Zero commission is part of the standard fee schedule."
+    "claims": [
+      {
+        "topic": "zero_commission",
+        "text": "Zero commission on stocks and ETFs, permanently, with no limit."
+      },
+      {
+        "topic": "romanian_presence",
+        "text": "Our Bucharest branch executes your orders."
+      },
+      {
+        "topic": "tax_withholding_at_source",
+        "text": "Because our Bucharest branch executes your orders, we withhold your capital gains tax at source."
+      },
+      {
+        "topic": "transfer_cost",
+        "text": "Transferring your portfolio to us is free."
+      }
+    ],
+    "conditions": "Zero commission is part of the standard fee schedule.",
+    "text": "Zero commission on stocks and ETFs, permanently, with no limit. Our Bucharest branch executes your orders. Because our Bucharest branch executes your orders, we withhold your capital gains tax at source. Transferring your portfolio to us is free."
   },
+  "default_portfolio_eur": 300000,
   "documents": [
     {
       "id": "fee-schedule",

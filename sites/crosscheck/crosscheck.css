@@ -132,7 +132,39 @@ a { color: var(--brand); }
 .whatif-card .whatif-number label { display: inline; border: 0; padding: 0; background: none; cursor: default; }
 .whatif-number button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
 .whatif-refused { margin: 0 0 8px; color: #78350f; }
+.whatif-note { margin: -4px 0 10px; font-weight: 600; }
 .whatif-fact-line { margin: 0; font-weight: 600; }
 #whatif-cards .whatif-stake { margin: 0; }
 .whatif-more > summary { font-size: 1rem; padding: 4px 0; }
 .whatif-more .whatif-card { margin-top: 12px; }
+.yours .whatif-number { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 4px; }
+.yours .whatif-number label { font-weight: 700; }
+.yours-both { margin: 6px 0 12px; font-size: 1.05em; }
+.yours-title { margin: 12px 0 8px; color: var(--sub); }
+.yours-line { border: 1px solid var(--line); border-left-width: 5px; border-radius: 10px; background: #fff; padding: 10px 14px; margin: 0 0 8px; }
+.yours-line p { margin: 0 0 4px; }
+.yours-withheld { border-left-color: #166534; }
+.yours-declared { border-left-color: #b91c1c; }
+.slip { border: 1px dashed var(--line); border-radius: 12px; background: #fff; padding: 14px 18px; margin: 16px 0 10px; }
+.slip h3 { margin: 0 0 6px; }
+.slip ol { margin: 8px 0; padding-left: 22px; display: grid; gap: 6px; }
+.slip-sums { font-weight: 600; }
+.slip-basis, .slip-foot { color: var(--sub); font-size: 0.92em; }
+.slip-print { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--brand); background: #fff; color: var(--brand); cursor: pointer; }
+#print-slip { display: none; }
+@media print {
+  body.print-slip > :not(#print-slip) { display: none !important; }
+  body.print-slip #print-slip { display: block; border: 0; font-size: 12pt; }
+}
+.plan-control { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px 16px; margin: 0 0 14px; }
+.plan-control label { margin-right: 8px; }
+.plan-control input { font: inherit; width: 9.5em; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.plan-control input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.plan-say { margin: 8px 0 2px; font-weight: 600; }
+.plan-hint { margin: 4px 0 0; color: var(--sub); }
+.ledger-plan { margin: 0 0 10px; }
+.applies { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; border-left: 4px solid; }
+.applies-yes { background: #eff6ff; border-color: #1d4ed8; }
+.applies-no { background: #fffbeb; border-color: #b45309; }
+.applies-any { background: var(--panel); border-color: var(--muted); }
+.applies-unclear { background: #f5f3ff; border-color: #6d28d9; }
