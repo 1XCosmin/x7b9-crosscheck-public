@@ -36,6 +36,8 @@ class Options {
         throw new Error(`Unknown option ${argv[i]}`);
       }
     }
+    // Some steps run in another folder, so a relative path is resolved first.
+    options.agenticWeb = path.resolve(options.agenticWeb);
     return options;
   }
 }
